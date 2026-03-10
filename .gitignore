@@ -1,0 +1,26 @@
+# Environment variables
+.env
+
+# Firebase service account key (sensitive)
+backend/service-account.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Node
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

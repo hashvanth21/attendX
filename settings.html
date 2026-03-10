@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AttendX — Settings. Configure attendance policy, thresholds, notifications, and preferences.">
+    <title>AttendX — Settings</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <link rel="stylesheet" href="styles/globals.css">
+    <link rel="stylesheet" href="styles/sidebar.css">
+    <link rel="stylesheet" href="styles/navbar.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/pages.css">
+</head>
+
+<body>
+    <div class="app-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+            <div class="sidebar-header">
+                <div class="sidebar-logo"><i data-lucide="graduation-cap"></i></div>
+                <div class="sidebar-brand">
+                    <span class="sidebar-brand-name">AttendX</span>
+                    <span class="sidebar-brand-sub">Attendance System</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">Overview</div>
+                <a href="index.html" class="sidebar-link"><i
+                        data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="attendance.html" class="sidebar-link"><i
+                        data-lucide="calendar-check"></i><span>Attendance</span></a>
+                <a href="analytics.html" class="sidebar-link"><i
+                        data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+                <a href="reports.html" class="sidebar-link"><i data-lucide="file-text"></i><span>Reports</span></a>
+                <div class="sidebar-section-label">Management</div>
+                <a href="faculty.html" class="sidebar-link"><i data-lucide="users"></i><span>Faculty Panel</span></a>
+                <a href="admin.html" class="sidebar-link"><i data-lucide="shield"></i><span>Admin Panel</span></a>
+                <div class="sidebar-section-label">Other</div>
+                <a href="notifications.html" class="sidebar-link">
+                    <i data-lucide="bell"></i><span>Notifications</span>
+                    <span class="sidebar-link-badge">3</span>
+                </a>
+                <a href="settings.html" class="sidebar-link active" aria-current="page"><i
+                        data-lucide="settings"></i><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">KS</div>
+                    <div class="sidebar-user-info">
+                        <span class="sidebar-user-name">Kamalesh Kumar</span>
+                        <span class="sidebar-user-role">Student — CS-A</span>
+                    </div>
+                    <button class="btn-icon" onclick="logout()" title="Logout"
+                        style="margin-left: auto; color: var(--danger);">
+                        <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <div class="main-area">
+            <header class="navbar" role="banner">
+                <div class="navbar-left">
+                    <button class="navbar-menu-btn btn-icon" id="menuToggle" aria-label="Toggle menu"><i
+                            data-lucide="menu"></i></button>
+                    <div class="search-bar">
+                        <i data-lucide="search"></i>
+                        <input type="text" placeholder="Search settings..." aria-label="Search">
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <button class="navbar-icon-btn" aria-label="Toggle theme" id="themeToggle"><i
+                            data-lucide="moon"></i></button>
+                    <a href="notifications.html" class="navbar-icon-btn"
+                        style="position:relative;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+                        aria-label="Notifications">
+                        <i data-lucide="bell"></i>
+                        <span class="notification-dot"></span>
+                    </a>
+                    <span class="navbar-divider"></span>
+                    <button class="navbar-avatar" aria-label="User menu">KS</button>
+                </div>
+            </header>
+
+            <main class="main-content" id="mainContent">
+
+                <!-- Page Header -->
+                <div class="page-header anim-up">
+                    <div class="page-header-left">
+                        <h1>Settings</h1>
+                        <p>Configure attendance policy, notifications, and preferences</p>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="saveSettingsBtn">
+                        <i data-lucide="save" style="width:14px;height:14px"></i> Save Changes
+                    </button>
+                </div>
+
+                <div class="settings-layout">
+
+                    <!-- LEFT: Settings sections -->
+                    <div class="flex flex-col gap-24">
+
+                        <!-- Profile -->
+                        <div class="glass-card anim-up d1">
+                            <div class="settings-section-header">
+                                <div class="settings-section-icon"
+                                    style="background:var(--accent-glow);color:var(--accent-soft);">
+                                    <i data-lucide="user"></i>
+                                </div>
+                                <div>
+                                    <h3>Profile</h3>
+                                    <div class="caption">Your account information</div>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-group">
+                                <div class="settings-field">
+                                    <label class="settings-label">Full Name</label>
+                                    <input type="text" class="input" value="Kamalesh Kumar S" id="settingName">
+                                </div>
+                                <div class="settings-field">
+                                    <label class="settings-label">Roll Number</label>
+                                    <input type="text" class="input" value="CS21B1045" id="settingRoll" readonly
+                                        style="opacity:.6;cursor:not-allowed;">
+                                </div>
+                                <div class="settings-field">
+                                    <label class="settings-label">Department</label>
+                                    <input type="text" class="input" value="Computer Science" id="settingDept" readonly
+                                        style="opacity:.6;cursor:not-allowed;">
+                                </div>
+                                <div class="settings-field">
+                                    <label class="settings-label">Email</label>
+                                    <input type="email" class="input" value="kamalesh.s@university.edu"
+                                        id="settingEmail">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Appearance -->
+                        <div class="glass-card anim-up d2">
+                            <div class="settings-section-header">
+                                <div class="settings-section-icon"
+                                    style="background:rgba(191,90,242,0.12);color:#BF5AF2;">
+                                    <i data-lucide="palette"></i>
+                                </div>
+                                <div>
+                                    <h3>Appearance</h3>
+                                    <div class="caption">Theme and display preferences</div>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-group">
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Dark Mode</div>
+                                        <div class="caption">Default dark interface</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="darkModeToggle"
+                                        aria-label="Toggle dark mode"></button>
+                                </div>
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Compact View</div>
+                                        <div class="caption">Reduce card padding for more content</div>
+                                    </div>
+                                    <button class="toggle-switch" id="compactToggle"
+                                        aria-label="Toggle compact view"></button>
+                                </div>
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Animations</div>
+                                        <div class="caption">Enable entrance and hover animations</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="animToggle"
+                                        aria-label="Toggle animations"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification Preferences -->
+                        <div class="glass-card anim-up d3">
+                            <div class="settings-section-header">
+                                <div class="settings-section-icon"
+                                    style="background:var(--warning-soft);color:var(--warning);">
+                                    <i data-lucide="bell"></i>
+                                </div>
+                                <div>
+                                    <h3>Notifications</h3>
+                                    <div class="caption">Choose which alerts you receive</div>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-group">
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Late Arrival Alerts</div>
+                                        <div class="caption">Notified when you arrive after threshold</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="notifLateToggle"
+                                        aria-label="Toggle late alerts"></button>
+                                </div>
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Absence Notifications</div>
+                                        <div class="caption">Notified when marked absent</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="notifAbsenceToggle"
+                                        aria-label="Toggle absence alerts"></button>
+                                </div>
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Bunk Detection Alerts</div>
+                                        <div class="caption">Alerts when mid-class departure detected</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="notifBunkToggle"
+                                        aria-label="Toggle bunk alerts"></button>
+                                </div>
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Academic Updates</div>
+                                        <div class="caption">Announcements, schedule changes</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="notifAcademicToggle"
+                                        aria-label="Toggle academic alerts"></button>
+                                </div>
+                                <div class="settings-row" style="border-bottom:none;">
+                                    <div>
+                                        <div class="settings-row-title">System Notifications</div>
+                                        <div class="caption">Submission confirmations, policy updates</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="notifSystemToggle"
+                                        aria-label="Toggle system alerts"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT: Policy & Thresholds -->
+                    <div class="flex flex-col gap-24">
+
+                        <!-- Attendance Policy -->
+                        <div class="glass-card anim-right d1">
+                            <div class="settings-section-header">
+                                <div class="settings-section-icon"
+                                    style="background:var(--danger-soft);color:var(--danger);">
+                                    <i data-lucide="sliders-horizontal"></i>
+                                </div>
+                                <div>
+                                    <h3>Attendance Policy</h3>
+                                    <div class="caption">Thresholds set by administration</div>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-group">
+                                <div class="settings-field">
+                                    <label class="settings-label">Minimum Attendance (%)</label>
+                                    <div class="threshold-input-row">
+                                        <input type="range" class="threshold-slider" id="minAttendanceSlider" min="60"
+                                            max="90" value="75" step="5">
+                                        <span class="threshold-value" id="minAttendanceVal">75%</span>
+                                    </div>
+                                    <div class="caption" style="margin-top:4px;">Required for exam eligibility</div>
+                                </div>
+                                <div class="settings-field">
+                                    <label class="settings-label">Warning Threshold (%)</label>
+                                    <div class="threshold-input-row">
+                                        <input type="range" class="threshold-slider" id="warningThresholdSlider"
+                                            min="70" max="95" value="80" step="5">
+                                        <span class="threshold-value" id="warningThresholdVal">80%</span>
+                                    </div>
+                                    <div class="caption" style="margin-top:4px;">Alert sent before reaching minimum
+                                    </div>
+                                </div>
+                                <div class="settings-field">
+                                    <label class="settings-label">Late-Comer Threshold (minutes)</label>
+                                    <div class="threshold-input-row">
+                                        <input type="range" class="threshold-slider" id="lateThresholdSlider" min="5"
+                                            max="20" value="10" step="5">
+                                        <span class="threshold-value" id="lateThresholdVal">10 min</span>
+                                    </div>
+                                    <div class="caption" style="margin-top:4px;">Grace period before marking as "Late"
+                                    </div>
+                                </div>
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Auto-Notify Parents</div>
+                                        <div class="caption">Trigger alert when below minimum</div>
+                                    </div>
+                                    <button class="toggle-switch active" id="parentNotifyToggle"
+                                        aria-label="Toggle parent notification"></button>
+                                </div>
+                                <div class="settings-row">
+                                    <div>
+                                        <div class="settings-row-title">Auto-Excuse Events</div>
+                                        <div class="caption">Auto-excuse for official college events</div>
+                                    </div>
+                                    <button class="toggle-switch" id="autoExcuseToggle" aria-label="Toggle auto excuse"
+                                        style="border-bottom:none;"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Export Preferences -->
+                        <div class="glass-card anim-right d3">
+                            <div class="settings-section-header">
+                                <div class="settings-section-icon"
+                                    style="background:var(--success-soft);color:var(--success);">
+                                    <i data-lucide="download"></i>
+                                </div>
+                                <div>
+                                    <h3>Export Preferences</h3>
+                                    <div class="caption">Default export settings</div>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-group">
+                                <div class="settings-field">
+                                    <label class="settings-label">Default Format</label>
+                                    <select class="input" id="exportFormatSelect" style="cursor:pointer;">
+                                        <option value="csv">CSV — Comma Separated Values</option>
+                                        <option value="xlsx">XLSX — Excel Spreadsheet</option>
+                                        <option value="pdf">PDF — Formatted Report</option>
+                                    </select>
+                                </div>
+                                <div class="settings-row" style="border-bottom:none;">
+                                    <div>
+                                        <div class="settings-row-title">Scheduled Export</div>
+                                        <div class="caption">Auto-export weekly report every Monday</div>
+                                    </div>
+                                    <button class="toggle-switch" id="scheduledExportToggle"
+                                        aria-label="Toggle scheduled export"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="glass-card anim-right d5" style="border-color:rgba(255,69,58,0.2);">
+                            <div class="settings-section-header">
+                                <div class="settings-section-icon"
+                                    style="background:var(--danger-soft);color:var(--danger);">
+                                    <i data-lucide="alert-triangle"></i>
+                                </div>
+                                <div>
+                                    <h3>Danger Zone</h3>
+                                    <div class="caption">Irreversible actions</div>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-group">
+                                <div class="settings-row" style="border-bottom:none;">
+                                    <div>
+                                        <div class="settings-row-title" style="color:var(--danger);">Reset All
+                                            Preferences</div>
+                                        <div class="caption">Restore all settings to system defaults</div>
+                                    </div>
+                                    <button class="btn btn-sm"
+                                        style="border:1px solid var(--danger);color:var(--danger);background:transparent;"
+                                        id="resetSettingsBtn">
+                                        Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Nav -->
+        <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
+            <a href="index.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+            <a href="attendance.html" class="mobile-nav-item"><i
+                    data-lucide="calendar-check"></i><span>Attendance</span></a>
+            <a href="analytics.html" class="mobile-nav-item"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            <a href="notifications.html" class="mobile-nav-item"><i data-lucide="bell"></i><span>Alerts</span></a>
+            <a href="settings.html" class="mobile-nav-item active"><i
+                    data-lucide="settings"></i><span>Settings</span></a>
+        </nav>
+
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/mockData.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+
+</html>

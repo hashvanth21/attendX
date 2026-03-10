@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AttendX — Hourly Attendance Tracker with live session status, check-in/out timestamps, and student status management.">
+    <title>AttendX — Attendance Tracker</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <link rel="stylesheet" href="styles/globals.css">
+    <link rel="stylesheet" href="styles/sidebar.css">
+    <link rel="stylesheet" href="styles/navbar.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/pages.css">
+</head>
+
+<body>
+    <div class="app-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+            <div class="sidebar-header">
+                <div class="sidebar-logo"><i data-lucide="graduation-cap"></i></div>
+                <div class="sidebar-brand">
+                    <span class="sidebar-brand-name">AttendX</span>
+                    <span class="sidebar-brand-sub">Attendance System</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">Overview</div>
+                <a href="index.html" class="sidebar-link"><i
+                        data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="attendance.html" class="sidebar-link active" aria-current="page"><i
+                        data-lucide="calendar-check"></i><span>Attendance</span></a>
+                <a href="analytics.html" class="sidebar-link"><i
+                        data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+                <a href="reports.html" class="sidebar-link"><i data-lucide="file-text"></i><span>Reports</span></a>
+                <div class="sidebar-section-label">Management</div>
+                <a href="faculty.html" class="sidebar-link"><i data-lucide="users"></i><span>Faculty Panel</span></a>
+                <a href="admin.html" class="sidebar-link"><i data-lucide="shield"></i><span>Admin Panel</span></a>
+                <div class="sidebar-section-label">Other</div>
+                <a href="notifications.html" class="sidebar-link">
+                    <i data-lucide="bell"></i><span>Notifications</span>
+                    <span class="sidebar-link-badge">3</span>
+                </a>
+                <a href="settings.html" class="sidebar-link"><i data-lucide="settings"></i><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">KS</div>
+                    <div class="sidebar-user-info">
+                        <span class="sidebar-user-name">Kamalesh Kumar</span>
+                        <span class="sidebar-user-role">Student — CS-A</span>
+                    </div>
+                    <button class="btn-icon" onclick="logout()" title="Logout"
+                        style="margin-left: auto; color: var(--danger);">
+                        <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <div class="main-area">
+            <header class="navbar" role="banner">
+                <div class="navbar-left">
+                    <button class="navbar-menu-btn btn-icon" id="menuToggle" aria-label="Toggle menu"><i
+                            data-lucide="menu"></i></button>
+                    <div class="search-bar">
+                        <i data-lucide="search"></i>
+                        <input type="text" placeholder="Search subjects, sessions..." aria-label="Search">
+                        <span class="search-shortcut">⌘K</span>
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <button class="navbar-icon-btn" aria-label="Toggle theme" id="themeToggle"><i
+                            data-lucide="moon"></i></button>
+                    <a href="notifications.html" class="navbar-icon-btn" aria-label="Notifications"
+                        style="position:relative;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+                        <i data-lucide="bell"></i>
+                        <span class="notification-dot"></span>
+                    </a>
+                    <span class="navbar-divider"></span>
+                    <button class="navbar-avatar" aria-label="User menu">KS</button>
+                </div>
+            </header>
+
+            <main class="main-content" id="mainContent">
+
+                <!-- Page Header -->
+                <div class="page-header anim-up">
+                    <div class="page-header-left">
+                        <h1>Attendance Tracker</h1>
+                        <p>Hourly session tracking — Feb 20, 2026 • Thursday</p>
+                    </div>
+                    <div class="flex gap-8 items-center flex-wrap">
+                        <!-- View Toggle -->
+                        <div class="view-toggle">
+                            <button class="view-toggle-btn active" id="studentViewBtn" onclick="switchView('student')">
+                                <i data-lucide="user" style="width:14px;height:14px"></i> My View
+                            </button>
+                            <button class="view-toggle-btn" id="facultyViewBtn" onclick="switchView('faculty')">
+                                <i data-lucide="users" style="width:14px;height:14px"></i> Faculty View
+                            </button>
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="exportAttendanceBtn">
+                            <i data-lucide="download" style="width:14px;height:14px"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-row" id="attendanceStats"></div>
+
+                <!-- Session Hour Tabs -->
+                <div class="glass-card anim-up d2" style="margin-bottom:28px;">
+                    <div class="flex items-center justify-between mb-16">
+                        <h3>Today's Sessions</h3>
+                        <span class="badge badge-accent">6 Hours</span>
+                    </div>
+                    <div class="session-tabs" id="sessionTabs"></div>
+                </div>
+
+                <!-- STUDENT VIEW -->
+                <div id="studentView">
+                    <div class="glass-card anim-up d3">
+                        <div class="flex items-center justify-between mb-20">
+                            <h3>My Hourly Log</h3>
+                            <span class="badge badge-success" id="studentPresentBadge">— of 6 done</span>
+                        </div>
+                        <div id="studentHourlyLog"></div>
+                    </div>
+                </div>
+
+                <!-- FACULTY VIEW -->
+                <div id="facultyView" style="display:none;">
+                    <div class="grid-dashboard">
+                        <!-- LEFT: Student List with detailed status -->
+                        <div>
+                            <div class="glass-card anim-up d3">
+                                <div class="flex items-center justify-between mb-16">
+                                    <div>
+                                        <h3 id="sessionTitle">CS201 — Data Structures & Algorithms</h3>
+                                        <p style="margin-top:4px;font-size:0.75rem;" id="sessionMeta">Hour 1 •
+                                            09:00–10:00 • LH-301</p>
+                                    </div>
+                                    <div class="flex gap-8">
+                                        <button class="btn btn-ghost btn-sm" onclick="markAllStatus('present')">
+                                            <i data-lucide="check-check" style="width:14px;height:14px"></i> All Present
+                                        </button>
+                                        <button class="btn btn-ghost btn-sm" onclick="markAllStatus('absent')">
+                                            <i data-lucide="x" style="width:14px;height:14px"></i> All Absent
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="faculty-student-list" id="facultyDetailList"></div>
+                                <div
+                                    style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;">
+                                    <button class="btn btn-ghost btn-sm" onclick="undoLastAction()">
+                                        <i data-lucide="rotate-ccw" style="width:14px;height:14px"></i> Undo
+                                    </button>
+                                    <button class="btn btn-primary btn-sm" onclick="submitSessionAttendance()">
+                                        <i data-lucide="check-circle" style="width:14px;height:14px"></i> Submit Session
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: Quick stats + status legend -->
+                        <div class="flex flex-col gap-24">
+                            <div class="glass-card anim-right d2">
+                                <h3 class="mb-16">Session Summary</h3>
+                                <div id="sessionSummary"></div>
+                            </div>
+
+                            <div class="glass-card anim-right d3">
+                                <h3 class="mb-16">Status Legend</h3>
+                                <div class="flex flex-col gap-12">
+                                    <div class="status-legend-item"><span class="status-dot present"></span>
+                                        <div>
+                                            <div style="font-size:.8125rem;font-weight:500;color:var(--text-primary)">
+                                                Present</div>
+                                            <div class="caption">Arrived on time</div>
+                                        </div>
+                                    </div>
+                                    <div class="status-legend-item"><span class="status-dot late"></span>
+                                        <div>
+                                            <div style="font-size:.8125rem;font-weight:500;color:var(--text-primary)">
+                                                Late</div>
+                                            <div class="caption">Arrived after 10-min threshold</div>
+                                        </div>
+                                    </div>
+                                    <div class="status-legend-item"><span class="status-dot left-early"></span>
+                                        <div>
+                                            <div style="font-size:.8125rem;font-weight:500;color:var(--text-primary)">
+                                                Left Early</div>
+                                            <div class="caption">Departed before class ended</div>
+                                        </div>
+                                    </div>
+                                    <div class="status-legend-item"><span class="status-dot bunked"></span>
+                                        <div>
+                                            <div style="font-size:.8125rem;font-weight:500;color:var(--text-primary)">
+                                                Bunked</div>
+                                            <div class="caption">Entered then absconded mid-hour</div>
+                                        </div>
+                                    </div>
+                                    <div class="status-legend-item"><span class="status-dot absent"></span>
+                                        <div>
+                                            <div style="font-size:.8125rem;font-weight:500;color:var(--text-primary)">
+                                                Absent</div>
+                                            <div class="caption">Did not attend class</div>
+                                        </div>
+                                    </div>
+                                    <div class="status-legend-item"><span class="status-dot excused"></span>
+                                        <div>
+                                            <div style="font-size:.8125rem;font-weight:500;color:var(--text-primary)">
+                                                Excused</div>
+                                            <div class="caption">Absence with valid reason</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card anim-right d4">
+                                <h3 class="mb-16">Late-Comer Alerts</h3>
+                                <div id="lateAlertList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Nav -->
+        <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
+            <a href="index.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+            <a href="attendance.html" class="mobile-nav-item active"><i
+                    data-lucide="calendar-check"></i><span>Attendance</span></a>
+            <a href="analytics.html" class="mobile-nav-item"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            <a href="notifications.html" class="mobile-nav-item"><i data-lucide="bell"></i><span>Alerts</span></a>
+            <a href="settings.html" class="mobile-nav-item"><i data-lucide="settings"></i><span>Settings</span></a>
+        </nav>
+
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/mockData.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+
+</html>

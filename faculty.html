@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Faculty Attendance Panel — Mark student attendance, view analytics, and manage sessions.">
+    <title>AttendX — Faculty Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <link rel="stylesheet" href="styles/globals.css">
+    <link rel="stylesheet" href="styles/sidebar.css">
+    <link rel="stylesheet" href="styles/navbar.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+</head>
+
+<body>
+    <div class="app-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+            <div class="sidebar-header">
+                <div class="sidebar-logo"><i data-lucide="graduation-cap"></i></div>
+                <div class="sidebar-brand">
+                    <span class="sidebar-brand-name">AttendX</span>
+                    <span class="sidebar-brand-sub">Attendance System</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">Overview</div>
+                <a href="index.html" class="sidebar-link"><i
+                        data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="attendance.html" class="sidebar-link"><i
+                        data-lucide="calendar-check"></i><span>Attendance</span></a>
+                <a href="analytics.html" class="sidebar-link"><i
+                        data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+                <a href="reports.html" class="sidebar-link"><i data-lucide="file-text"></i><span>Reports</span></a>
+                <div class="sidebar-section-label">Management</div>
+                <a href="faculty.html" class="sidebar-link active" aria-current="page"><i
+                        data-lucide="users"></i><span>Faculty Panel</span></a>
+                <a href="admin.html" class="sidebar-link"><i data-lucide="shield"></i><span>Admin Panel</span></a>
+                <div class="sidebar-section-label">Other</div>
+                <a href="notifications.html" class="sidebar-link"><i
+                        data-lucide="bell"></i><span>Notifications</span><span class="sidebar-link-badge">3</span></a>
+                <a href="settings.html" class="sidebar-link"><i data-lucide="settings"></i><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar" style="background:linear-gradient(135deg,#30D158,#10B981)">PS</div>
+                    <div class="sidebar-user-info">
+                        <span class="sidebar-user-name">Dr. Priya Sharma</span>
+                        <span class="sidebar-user-role">Faculty — CS Dept</span>
+                    </div>
+                    <button class="btn-icon" onclick="logout()" title="Logout"
+                        style="margin-left: auto; color: var(--danger);">
+                        <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <div class="main-area">
+            <header class="navbar" role="banner">
+                <div class="navbar-left">
+                    <button class="navbar-menu-btn btn-icon" id="menuToggle" aria-label="Toggle menu"><i
+                            data-lucide="menu"></i></button>
+                    <div class="search-bar">
+                        <i data-lucide="search"></i>
+                        <input type="text" placeholder="Search students..." aria-label="Search">
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <button class="navbar-icon-btn" aria-label="Notifications"><i data-lucide="bell"></i><span
+                            class="notification-dot"></span></button>
+                    <span class="navbar-divider"></span>
+                    <button class="navbar-avatar" style="background:linear-gradient(135deg,#30D158,#10B981)"
+                        aria-label="User menu">PS</button>
+                </div>
+            </header>
+
+            <main class="main-content" id="mainContent">
+
+                <!-- Header -->
+                <div class="page-header anim-up">
+                    <div class="page-header-left">
+                        <h1>Faculty Attendance Panel</h1>
+                        <p>CS201 — Data Structures & Algorithms • Section A</p>
+                    </div>
+                    <div class="flex gap-8 items-center">
+                        <div class="session-timer">
+                            <i data-lucide="timer" style="width:16px;height:16px;color:var(--accent-soft)"></i>
+                            <span class="session-timer-display" id="sessionTimerDisplay">00:00</span>
+                            <span class="session-timer-label">Session</span>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="submitAttendance()">
+                            <i data-lucide="check-circle" style="width:14px;height:14px"></i>
+                            Submit Attendance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-row" id="facultyStats"></div>
+
+                <!-- Main Grid -->
+                <div class="grid-dashboard">
+                    <!-- LEFT: Student List -->
+                    <div>
+                        <div class="glass-card anim-up d2">
+                            <div class="flex items-center justify-between mb-16">
+                                <h3>Student List</h3>
+                                <div class="flex gap-8">
+                                    <button class="btn btn-ghost btn-sm" onclick="markAll(true)">
+                                        <i data-lucide="check-check" style="width:14px;height:14px"></i> Mark All
+                                        Present
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" onclick="markAll(false)">
+                                        <i data-lucide="x" style="width:14px;height:14px"></i> Mark All Absent
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="faculty-student-list" id="facultyStudentList"></div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Analytics & Quick Actions -->
+                    <div class="flex flex-col gap-24">
+                        <div class="glass-card anim-right d2">
+                            <h3 class="mb-16">Attendance Breakdown</h3>
+                            <div class="chart-container" style="height:260px">
+                                <canvas id="facultyChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card anim-right d4">
+                            <h3 class="mb-16">Quick Actions</h3>
+                            <div class="flex flex-col gap-8">
+                                <button class="btn btn-ghost w-full" style="justify-content:flex-start">
+                                    <i data-lucide="qr-code" style="width:16px;height:16px"></i> Open QR Scanner
+                                </button>
+                                <button class="btn btn-ghost w-full" style="justify-content:flex-start">
+                                    <i data-lucide="download" style="width:16px;height:16px"></i> Export Attendance
+                                </button>
+                                <button class="btn btn-ghost w-full" style="justify-content:flex-start">
+                                    <i data-lucide="history" style="width:16px;height:16px"></i> View Past Sessions
+                                </button>
+                                <button class="btn btn-ghost w-full" style="justify-content:flex-start">
+                                    <i data-lucide="mail" style="width:16px;height:16px"></i> Notify Absentees
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Mobile Nav -->
+        <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
+            <a href="index.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+            <a href="#" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
+            <a href="#" class="mobile-nav-item"><i data-lucide="clock"></i><span>Schedule</span></a>
+            <a href="faculty.html" class="mobile-nav-item active"><i data-lucide="users"></i><span>Faculty</span></a>
+            <a href="admin.html" class="mobile-nav-item"><i data-lucide="shield"></i><span>Admin</span></a>
+        </nav>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="js/mockData.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Wait for auth to be ready
+            setTimeout(async () => {
+                await loadStudentsForFaculty();
+            }, 1000);
+        });
+
+        async function loadStudentsForFaculty() {
+            try {
+                // In a real app, we'd filter by section/dept assigned to faculty
+                const students = await window.studentApi.getAll();
+                // Map API students to MOCK_DATA structure for compatibility with existing render functions
+                MOCK_DATA.facultyStudents = students.map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    rollNo: s.roll_no,
+                    present: true,
+                    time: '--:--'
+                }));
+                renderFacultyStudentList();
+                renderFacultyStats();
+            } catch (error) {
+                console.error('Failed to load students for faculty:', error);
+            }
+        }
+
+        async function markStudent(studentId, isPresent) {
+            // Find student in local state
+            const student = MOCK_DATA.facultyStudents.find(s => s.id === studentId);
+            if (student) {
+                student.present = isPresent;
+                student.time = isPresent ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--';
+                renderFacultyStudentList();
+                renderFacultyStats();
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        async function markAll(present) {
+            MOCK_DATA.facultyStudents.forEach(s => {
+                s.present = present;
+                s.time = present ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--';
+            });
+            renderFacultyStudentList();
+            renderFacultyStats();
+            if (window.lucide) lucide.createIcons();
+            showToast('All students marked as ' + (present ? 'present' : 'absent'), present ? 'success' : 'warning');
+        }
+
+        async function submitAttendance() {
+            // 1. Create a session first (Real app would select Subject/Hour from UI)
+            const sessionData = {
+                subject_code: "CS301",
+                subject_name: "Software Engineering",
+                hour: 1,
+                room: "L-202",
+                faculty_id: "FAC001",
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            try {
+                const session = await window.attendanceApi.createSession(sessionData);
+                const sessionId = session.id;
+
+                // 2. Mark attendance for each student
+                const promises = MOCK_DATA.facultyStudents.map(s => {
+                    return window.attendanceApi.mark({
+                        student_id: s.id,
+                        session_id: sessionId,
+                        status: s.present ? 'present' : 'absent'
+                    });
+                });
+
+                await Promise.all(promises);
+                showToast('Attendance submitted to database successfully!', 'success');
+            } catch (error) {
+                showToast('Error submitting attendance: ' + error.message, 'danger');
+            }
+        }
+    </script>
+</body>
+
+</html>
