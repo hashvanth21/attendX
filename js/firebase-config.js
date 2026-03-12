@@ -10,3 +10,9 @@ const firebaseConfig = {
 };
 
 window.firebaseConfig = firebaseConfig;
+
+// Initialize Firebase immediately — ensures every page that loads this script works
+if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+    console.info('[Firebase] Initialized successfully');
+}

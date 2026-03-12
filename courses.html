@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AttendX — View your enrolled courses, credits, and attendance per subject.">
+  <title>AttendX — My Courses</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <link rel="stylesheet" href="styles/globals.css">
+  <link rel="stylesheet" href="styles/sidebar.css">
+  <link rel="stylesheet" href="styles/navbar.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/pages.css">
+  <link rel="stylesheet" href="styles/student.css">
+</head>
+
+<body>
+  <div class="app-wrapper">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i data-lucide="graduation-cap"></i></div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-name">AttendX</span>
+          <span class="sidebar-brand-sub">Student Portal</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <a href="student.html" class="sidebar-link">
+          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="attendance.html" class="sidebar-link">
+          <i data-lucide="calendar-check"></i><span>Attendance</span>
+        </a>
+        <a href="analytics.html" class="sidebar-link">
+          <i data-lucide="bar-chart-3"></i><span>Analytics</span>
+        </a>
+
+        <div class="sidebar-section-label">Academics</div>
+        <a href="courses.html" class="sidebar-link active" aria-current="page">
+          <i data-lucide="book-open"></i><span>Courses</span>
+        </a>
+        <a href="grades.html" class="sidebar-link">
+          <i data-lucide="award"></i><span>Grades</span>
+        </a>
+        <a href="timetable.html" class="sidebar-link">
+          <i data-lucide="calendar"></i><span>Timetable</span>
+        </a>
+
+        <div class="sidebar-section-label">Other</div>
+        <a href="notifications.html" class="sidebar-link">
+          <i data-lucide="bell"></i><span>Notifications</span>
+        </a>
+        <a href="settings.html" class="sidebar-link">
+          <i data-lucide="settings"></i><span>Settings</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">ST</div>
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Student</span>
+            <span class="sidebar-user-role">Student</span>
+          </div>
+          <button class="btn-icon" onclick="logout()" title="Logout" style="margin-left:auto;color:var(--danger);">
+            <i data-lucide="log-out" style="width:18px;height:18px;"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN AREA ===== -->
+    <div class="main-area">
+
+      <!-- Navbar -->
+      <header class="navbar" role="banner">
+        <div class="navbar-left">
+          <button class="navbar-menu-btn btn-icon" id="menuToggle" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="search-bar">
+            <i data-lucide="search"></i>
+            <input type="text" placeholder="Search courses..." aria-label="Search" id="courseSearch">
+            <span class="search-shortcut">⌘K</span>
+          </div>
+        </div>
+        <div class="navbar-right">
+          <button class="navbar-icon-btn" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notification-dot"></span>
+          </button>
+          <span class="navbar-divider"></span>
+          <button class="navbar-avatar" aria-label="User menu">ST</button>
+        </div>
+      </header>
+
+      <!-- ===== CONTENT ===== -->
+      <main class="main-content" id="mainContent">
+
+        <!-- Page Header -->
+        <div class="page-header anim-up">
+          <div class="page-header-left">
+            <h1>My Courses</h1>
+            <p>View your enrolled courses, credits, and attendance per subject</p>
+          </div>
+          <div class="flex gap-8">
+            <span class="badge badge-accent" id="semesterBadge">Semester 4</span>
+            <span class="badge badge-info" id="creditBadge">24 Credits</span>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stat-cards-row anim-up d1">
+          <div class="stat-card stat-card--courses">
+            <div class="stat-card__icon"><i data-lucide="book-open"></i></div>
+            <div class="stat-card__body">
+              <span class="stat-card__label">Total Courses</span>
+              <span class="stat-card__value" id="totalCourses">6</span>
+            </div>
+          </div>
+          <div class="stat-card stat-card--attendance">
+            <div class="stat-card__icon"><i data-lucide="layers"></i></div>
+            <div class="stat-card__body">
+              <span class="stat-card__label">Total Credits</span>
+              <span class="stat-card__value" id="totalCredits">24</span>
+            </div>
+          </div>
+          <div class="stat-card stat-card--gpa">
+            <div class="stat-card__icon"><i data-lucide="check-circle"></i></div>
+            <div class="stat-card__body">
+              <span class="stat-card__label">Avg Attendance</span>
+              <span class="stat-card__value" id="avgAttendance">87%</span>
+            </div>
+          </div>
+          <div class="stat-card stat-card--classes">
+            <div class="stat-card__icon"><i data-lucide="user"></i></div>
+            <div class="stat-card__body">
+              <span class="stat-card__label">Teachers</span>
+              <span class="stat-card__value" id="totalTeachers">6</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Course Cards Grid -->
+        <section class="anim-up d2">
+          <div class="courses-grid" id="coursesGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
+      <a href="student.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="attendance.html" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
+      <a href="timetable.html" class="mobile-nav-item"><i data-lucide="clock"></i><span>Schedule</span></a>
+      <a href="courses.html" class="mobile-nav-item active"><i data-lucide="book-open"></i><span>Courses</span></a>
+      <a href="grades.html" class="mobile-nav-item"><i data-lucide="award"></i><span>Grades</span></a>
+    </nav>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script>
+    // ── Mock Course Data ──
+    const COURSES = [
+      { code: "CS201", name: "Data Structures & Algorithms", credits: 4, teacher: "Dr. Ravi Kumar", department: "Computer Science", attendance: 92, present: 23, total: 25, schedule: "Mon 9AM, Wed 11AM, Fri 9AM", color: "#5E5CE6" },
+      { code: "CS301", name: "Operating Systems", credits: 4, teacher: "Prof. Amit Singh", department: "Computer Science", attendance: 85, present: 17, total: 20, schedule: "Tue 10AM, Thu 10AM", color: "#0A84FF" },
+      { code: "CS202", name: "Database Management Systems", credits: 4, teacher: "Dr. Priya Patel", department: "Computer Science", attendance: 78, present: 18, total: 23, schedule: "Mon 11AM, Wed 2PM, Lab: Fri 2PM", color: "#FF9F0A" },
+      { code: "CS303", name: "Computer Networks", credits: 4, teacher: "Dr. Anu Sharma", department: "Computer Science", attendance: 90, present: 27, total: 30, schedule: "Tue 1PM, Thu 1PM, Lab: Sat 10AM", color: "#30D158" },
+      { code: "MA201", name: "Mathematics IV — Probability & Stats", credits: 4, teacher: "Prof. Sudha Gupta", department: "Mathematics", attendance: 72, present: 13, total: 18, schedule: "Mon 3PM, Wed 9AM, Fri 11AM", color: "#FF453A" },
+      { code: "HS101", name: "Professional Communication", credits: 4, teacher: "Ms. Lakshmi Nair", department: "Humanities", attendance: 95, present: 19, total: 20, schedule: "Sat 11AM", color: "#FFD60A" },
+    ];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      renderCourses(COURSES);
+      initSearch();
+      initSidebar();
+    });
+
+    function renderCourses(courses) {
+      const grid = document.getElementById("coursesGrid");
+      if (!grid) return;
+
+      grid.innerHTML = courses.map(c => {
+        const barColor = c.attendance >= 85 ? "var(--success)" : c.attendance >= 75 ? "var(--warning)" : "var(--danger)";
+        const statusBadge = c.attendance >= 85 ? '<span class="badge badge-success">Good</span>' :
+                           c.attendance >= 75 ? '<span class="badge badge-warning">Warning</span>' :
+                           '<span class="badge badge-danger">Critical</span>';
+
+        return `
+        <div class="course-card" style="--card-accent: ${c.color}">
+          <div class="course-card__accent"></div>
+          <div class="course-card__header">
+            <div>
+              <span class="course-card__code">${c.code}</span>
+              <h3 class="course-card__name">${c.name}</h3>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="course-card__meta">
+            <div class="course-card__meta-item">
+              <i data-lucide="user" style="width:13px;height:13px"></i>
+              <span>${c.teacher}</span>
+            </div>
+            <div class="course-card__meta-item">
+              <i data-lucide="layers" style="width:13px;height:13px"></i>
+              <span>${c.credits} Credits</span>
+            </div>
+            <div class="course-card__meta-item">
+              <i data-lucide="clock" style="width:13px;height:13px"></i>
+              <span>${c.schedule}</span>
+            </div>
+          </div>
+          <div class="course-card__attendance">
+            <div class="flex items-center justify-between" style="margin-bottom:6px;">
+              <span class="caption">Attendance</span>
+              <span style="font-weight:600;font-size:0.875rem;color:${barColor}">${c.attendance}%</span>
+            </div>
+            <div class="subject-card__bar-track">
+              <div class="subject-card__bar-fill" style="width:0%;background:${barColor}" data-width="${c.attendance}%"></div>
+            </div>
+            <span class="caption" style="margin-top:4px;">${c.present}/${c.total} classes attended</span>
+          </div>
+        </div>`;
+      }).join("");
+
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        grid.querySelectorAll(".subject-card__bar-fill").forEach(bar => {
+          bar.style.width = bar.dataset.width;
+        });
+      });
+    }
+
+    function initSearch() {
+      const input = document.getElementById("courseSearch");
+      if (!input) return;
+      input.addEventListener("input", () => {
+        const q = input.value.toLowerCase();
+        const filtered = COURSES.filter(c =>
+          c.name.toLowerCase().includes(q) ||
+          c.code.toLowerCase().includes(q) ||
+          c.teacher.toLowerCase().includes(q)
+        );
+        renderCourses(filtered);
+      });
+    }
+
+    function initSidebar() {
+      const toggle = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      if (toggle && sidebar) {
+        toggle.addEventListener("click", () => {
+          sidebar.classList.toggle("collapsed");
+          document.querySelector(".main-area").classList.toggle("expanded");
+        });
+      }
+    }
+
+    function logout() {
+      if (typeof firebase !== "undefined" && firebase.auth) {
+        firebase.auth().signOut().then(() => window.location.href = "login.html");
+      } else {
+        window.location.href = "login.html";
+      }
+    }
+  </script>
+
+  <style>
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .course-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition-base);
+    }
+
+    .course-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md), 0 0 30px color-mix(in srgb, var(--card-accent) 8%, transparent);
+    }
+
+    .course-card__accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent);
+    }
+
+    .course-card__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .course-card__code {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--card-accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .course-card__name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .course-card__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .course-card__meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .course-card__attendance {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 680px) {
+      .courses-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</body>
+
+</html>

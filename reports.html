@@ -35,17 +35,11 @@
             </div>
             <nav class="sidebar-nav">
                 <div class="sidebar-section-label">Overview</div>
-                <a href="index.html" class="sidebar-link"><i
-                        data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
-                <a href="attendance.html" class="sidebar-link"><i
-                        data-lucide="calendar-check"></i><span>Attendance</span></a>
-                <a href="analytics.html" class="sidebar-link"><i
-                        data-lucide="bar-chart-3"></i><span>Analytics</span></a>
-                <a href="reports.html" class="sidebar-link active" aria-current="page"><i
-                        data-lucide="file-text"></i><span>Reports</span></a>
-                <div class="sidebar-section-label">Management</div>
-                <a href="faculty.html" class="sidebar-link"><i data-lucide="users"></i><span>Faculty Panel</span></a>
-                <a href="admin.html" class="sidebar-link"><i data-lucide="shield"></i><span>Admin Panel</span></a>
+                <a href="index.html" class="sidebar-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="attendance.html" class="sidebar-link"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
+                <a href="analytics.html" class="sidebar-link"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+                <div class="sidebar-section-label">Data</div>
+                <a href="reports.html" class="sidebar-link active" aria-current="page"><i data-lucide="file-text"></i><span>Reports & Export</span></a>
                 <div class="sidebar-section-label">Other</div>
                 <a href="notifications.html" class="sidebar-link">
                     <i data-lucide="bell"></i><span>Notifications</span>
@@ -98,57 +92,25 @@
                 <!-- Page Header -->
                 <div class="page-header anim-up">
                     <div class="page-header-left">
-                        <h1>Reports & Export</h1>
-                        <p>Download attendance reports in multiple formats</p>
+                        <h1>Reports & Export Center</h1>
+                        <p>Filter, preview, and download attendance data in CSV or PDF</p>
                     </div>
-                </div>
-
-                <!-- Export Cards -->
-                <div class="export-cards anim-up d2">
-                    <div class="export-card" id="exportCardCSV">
-                        <div class="export-card-icon" style="background:rgba(48,209,88,0.12);color:#30D158;">
-                            <i data-lucide="file-spreadsheet"></i>
-                        </div>
-                        <div class="export-card-info">
-                            <div class="export-card-title">CSV Export</div>
-                            <div class="caption">Spreadsheet-ready format. Opens in Excel & Google Sheets.</div>
-                        </div>
-                        <button class="btn btn-ghost btn-sm export-btn" data-format="csv" id="btnExportCSV">
-                            <i data-lucide="download" style="width:14px;height:14px"></i> Download CSV
+                    <div class="flex gap-12">
+                        <button class="btn btn-ghost" id="btnExportCSV">
+                            <i data-lucide="file-spreadsheet" style="width:16px;height:16px;margin-right:8px;"></i>
+                            Download CSV
                         </button>
-                    </div>
-
-                    <div class="export-card" id="exportCardXLSX">
-                        <div class="export-card-icon" style="background:rgba(10,132,255,0.12);color:#0A84FF;">
-                            <i data-lucide="table"></i>
-                        </div>
-                        <div class="export-card-info">
-                            <div class="export-card-title">XLSX Export</div>
-                            <div class="caption">Full Excel workbook with formatting and formulas.</div>
-                        </div>
-                        <button class="btn btn-ghost btn-sm export-btn" data-format="xlsx" id="btnExportXLSX">
-                            <i data-lucide="download" style="width:14px;height:14px"></i> Download XLSX
-                        </button>
-                    </div>
-
-                    <div class="export-card" id="exportCardPDF">
-                        <div class="export-card-icon" style="background:rgba(255,69,58,0.12);color:#FF453A;">
-                            <i data-lucide="file-text"></i>
-                        </div>
-                        <div class="export-card-info">
-                            <div class="export-card-title">PDF Report</div>
-                            <div class="caption">Print-ready formatted report with charts and summary.</div>
-                        </div>
-                        <button class="btn btn-ghost btn-sm export-btn" data-format="pdf" id="btnExportPDF">
-                            <i data-lucide="printer" style="width:14px;height:14px"></i> Export PDF
+                        <button class="btn btn-primary" id="btnExportPDF">
+                            <i data-lucide="printer" style="width:16px;height:16px;margin-right:8px;"></i>
+                            Export PDF
                         </button>
                     </div>
                 </div>
 
-                <!-- Report Type Selector + Date Range -->
-                <div class="grid-dashboard anim-up d3" style="margin-bottom:28px;">
+                <!-- Filters + Summary (2-col grid) -->
+                <div class="grid-dashboard anim-up d2" style="margin-bottom:28px;">
                     <div class="glass-card">
-                        <h3 class="mb-16">Report Configuration</h3>
+                        <h3 class="mb-16">Report Filters</h3>
                         <div class="settings-group">
                             <div class="settings-field">
                                 <label class="settings-label">Report Type</label>
@@ -162,11 +124,9 @@
                             <div class="settings-field" id="dateRangeField">
                                 <label class="settings-label">Date Range</label>
                                 <div class="flex gap-8">
-                                    <input type="date" class="input" value="2026-02-20" id="reportDateFrom"
-                                        style="flex:1;">
+                                    <input type="date" class="input" value="2026-03-01" id="reportDateFrom" style="flex:1;">
                                     <span style="color:var(--text-muted);align-self:center">to</span>
-                                    <input type="date" class="input" value="2026-02-20" id="reportDateTo"
-                                        style="flex:1;">
+                                    <input type="date" class="input" value="2026-03-11" id="reportDateTo" style="flex:1;">
                                 </div>
                             </div>
                             <div class="settings-field">
@@ -179,6 +139,15 @@
                                     <option value="CS204">CS204 — Computer Networks</option>
                                     <option value="CS205">CS205 — Software Engineering</option>
                                     <option value="MA201">MA201 — Discrete Mathematics</option>
+                                </select>
+                            </div>
+                            <div class="settings-field">
+                                <label class="settings-label">Status Filter</label>
+                                <select class="input" id="reportStatusFilter" style="cursor:pointer;">
+                                    <option value="all">All Status</option>
+                                    <option value="safe">Safe (≥85%)</option>
+                                    <option value="low">Low (75-84%)</option>
+                                    <option value="risk">At Risk (<75%)</option>
                                 </select>
                             </div>
                             <button class="btn btn-primary" style="width:100%;margin-top:8px;" id="generateReportBtn">
@@ -194,16 +163,16 @@
                 </div>
 
                 <!-- Preview Table -->
-                <div class="glass-card anim-up d4">
-                    <div class="flex items-center justify-between mb-16">
+                <div class="glass-card anim-up d3">
+                    <div class="flex-between mb-16">
                         <h3>Preview — Attendance Report</h3>
-                        <span class="badge badge-accent" id="previewBadge">Daily • Feb 20, 2026</span>
+                        <span class="badge badge-accent" id="previewBadge">Daily • Mar 11, 2026</span>
                     </div>
                     <div id="reportPreviewTable"></div>
                 </div>
 
                 <!-- Recent Exports -->
-                <div class="glass-card anim-up d5" style="margin-top:28px;">
+                <div class="glass-card anim-up d4" style="margin-top:28px;">
                     <h3 class="mb-16">Recent Exports</h3>
                     <div id="recentExportsList"></div>
                 </div>
@@ -229,6 +198,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <script src="js/mockData.js"></script>
+    <script src="js/dataService.js"></script>
     <script src="js/app.js"></script>
     <script src="js/pages.js"></script>
     <script src="js/auth.js"></script>

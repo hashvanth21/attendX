@@ -3,12 +3,13 @@
    Attendance · Notifications · Analytics · Reports · Settings
    ========================================================= */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     const page = detectPageNew();
     if (page === 'attendance') initAttendancePage();
-    if (page === 'notifications') initNotificationsPage();
+    if (page === 'notifications') await initNotificationsPage();
     if (page === 'analytics') initAnalyticsPage();
     if (page === 'reports') initReportsPage();
+    if (page === 'grades') initGradesPage();
     if (page === 'settings') initSettingsPage();
 });
 
@@ -18,6 +19,7 @@ function detectPageNew() {
     if (p.includes('notifications')) return 'notifications';
     if (p.includes('analytics')) return 'analytics';
     if (p.includes('reports')) return 'reports';
+    if (p.includes('grades')) return 'grades';
     if (p.includes('settings')) return 'settings';
     return null;
 }
@@ -270,8 +272,11 @@ window.switchView = function (view) {
    NOTIFICATIONS PAGE
    ========================================================= */
 let activeFilter = 'all';
+let _notifData = null;
 
-function initNotificationsPage() {
+async function initNotificationsPage() {
+    // Load from API with mock fallback
+    _notifData = await DataService.loadNotifications();
     renderNotifications('all');
     updateNotifCounts();
 
@@ -288,10 +293,17 @@ function initNotificationsPage() {
     // Mark all read
     const markAllBtn = document.getElementById('markAllReadBtn');
     if (markAllBtn) {
-        markAllBtn.addEventListener('click', () => {
-            MOCK_DATA.notifications.forEach(n => n.read = true);
+        markAllBtn.addEventListener('click', async () => {
+            // Try API first
+            try { await window.notificationsApi?.bulkRead(); } catch(e) { /* ignore */ }
+            // Update local data
+            const notifs = _notifData || MOCK_DATA.notifications;
+            notifs.forEach(n => n.read = true);
             renderNotifications(activeFilter);
             updateNotifCounts();
+            // Update sidebar badge
+            const badge = document.getElementById('sidebarUnreadBadge');
+            if (badge) badge.textContent = '';
             showToast('All notifications marked as read', 'success');
         });
     }
@@ -306,16 +318,17 @@ function initNotificationsPage() {
 }
 
 function updateNotifCounts() {
-    const unread = MOCK_DATA.notifications.filter(n => !n.read).length;
+    const notifs = _notifData || MOCK_DATA.notifications;
+    const unread = notifs.filter(n => !n.read).length;
     const unreadEl = document.getElementById('unreadCount');
     if (unreadEl) unreadEl.textContent = unread > 0 ? `${unread} unread notifications` : 'All caught up ✓';
 
     const types = ['alert', 'academic', 'system'];
     const allCount = document.getElementById('countAll');
-    if (allCount) allCount.textContent = MOCK_DATA.notifications.length;
+    if (allCount) allCount.textContent = notifs.length;
     types.forEach(t => {
         const el = document.getElementById('count' + t.charAt(0).toUpperCase() + t.slice(1));
-        if (el) el.textContent = MOCK_DATA.notifications.filter(n => n.type === t).length;
+        if (el) el.textContent = notifs.filter(n => n.type === t).length;
     });
 }
 
@@ -323,7 +336,7 @@ function renderNotifications(filter, search = '') {
     const container = document.getElementById('notificationsList');
     if (!container) return;
 
-    let list = MOCK_DATA.notifications;
+    let list = _notifData || MOCK_DATA.notifications;
     if (filter !== 'all') list = list.filter(n => n.type === filter);
     if (search) list = list.filter(n => n.title.toLowerCase().includes(search.toLowerCase()) || n.body.toLowerCase().includes(search.toLowerCase()));
 
@@ -351,10 +364,13 @@ function renderNotifications(filter, search = '') {
     if (window.lucide) lucide.createIcons();
 }
 
-window.markRead = function (id) {
-    const notif = MOCK_DATA.notifications.find(n => n.id === id);
+window.markRead = async function (id) {
+    const notifs = _notifData || MOCK_DATA.notifications;
+    const notif = notifs.find(n => n.id === id);
     if (notif && !notif.read) {
         notif.read = true;
+        // Fire API call in background (non-blocking)
+        try { await window.notificationsApi?.markRead(id); } catch(e) { /* ignore */ }
         renderNotifications(activeFilter);
         updateNotifCounts();
     }
@@ -559,46 +575,92 @@ function initReportsPage() {
             document.querySelectorAll('.report-type-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             const badge = document.getElementById('previewBadge');
-            if (badge) badge.textContent = btn.dataset.type.charAt(0).toUpperCase() + btn.dataset.type.slice(1) + ' • Feb 20, 2026';
+            if (badge) badge.textContent = btn.dataset.type.charAt(0).toUpperCase() + btn.dataset.type.slice(1) + ' \u2022 Mar 11, 2026';
         });
     });
 
-    // Export buttons
-    document.getElementById('btnExportCSV')?.addEventListener('click', () => exportCSV());
-    document.getElementById('btnExportXLSX')?.addEventListener('click', () => {
-        showToast('Preparing XLSX export...', 'info');
-        setTimeout(() => showToast('XLSX export ready — check your downloads', 'success'), 800);
-    });
-    document.getElementById('btnExportPDF')?.addEventListener('click', () => {
-        showToast('Generating PDF report...', 'info');
-        setTimeout(() => { window.print(); }, 500);
+    // CSV Export — client-side filtered download
+    document.getElementById('btnExportCSV')?.addEventListener('click', () => exportFilteredCSV());
+
+    // PDF Export — tries backend first, falls back to window.print
+    document.getElementById('btnExportPDF')?.addEventListener('click', async () => {
+        showToast('Generating PDF report from server...', 'info');
+        try {
+            const profile = await window.authApi?.getProfile();
+            if (profile?.uid) {
+                const token = window.getIdToken ? await window.getIdToken() : '';
+                const response = await fetch(`http://localhost:8000/exports/attendance/${profile.uid}`, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = `attendance_${profile.uid}.pdf`;
+                    a.click(); URL.revokeObjectURL(url);
+                    showToast('PDF downloaded successfully!', 'success');
+                    return;
+                }
+            }
+        } catch(e) { console.warn('API PDF export failed, falling back to print:', e); }
+        window.print();
     });
 
-    // Generate preview
+    // Generate preview with filters
     document.getElementById('generateReportBtn')?.addEventListener('click', () => {
         renderReportPreviewTable();
+        renderReportSummary();
         showToast('Report preview updated', 'success');
     });
 
     if (window.lucide) lucide.createIcons();
 }
 
+/**
+ * Get filtered subjects based on current filter selections
+ */
+function getFilteredSubjects() {
+    const subjectFilter = document.getElementById('reportSubjectFilter')?.value || 'all';
+    const statusFilter = document.getElementById('reportStatusFilter')?.value || 'all';
+
+    let subjects = [...MOCK_DATA.subjects];
+
+    // Subject filter
+    if (subjectFilter !== 'all') {
+        subjects = subjects.filter(s => s.code === subjectFilter);
+    }
+
+    // Status filter
+    if (statusFilter !== 'all') {
+        subjects = subjects.filter(s => {
+            const pct = Math.round(s.attended / s.total * 100);
+            if (statusFilter === 'safe') return pct >= 85;
+            if (statusFilter === 'low') return pct >= 75 && pct < 85;
+            if (statusFilter === 'risk') return pct < 75;
+            return true;
+        });
+    }
+
+    return subjects;
+}
+
 function renderReportSummary() {
     const container = document.getElementById('reportSummary');
     if (!container) return;
-    const subjects = MOCK_DATA.subjects;
+    const subjects = getFilteredSubjects();
     const totalClasses = subjects.reduce((a, s) => a + s.total, 0);
     const attended = subjects.reduce((a, s) => a + s.attended, 0);
-    const pct = Math.round(attended / totalClasses * 100);
+    const pct = totalClasses > 0 ? Math.round(attended / totalClasses * 100) : 0;
 
     const rows = [
         { label: 'Student', value: 'Kamalesh Kumar S' },
         { label: 'Roll No', value: 'CS21B1045' },
-        { label: 'Period', value: 'Feb 20, 2026' },
+        { label: 'Period', value: document.getElementById('reportDateFrom')?.value || 'Mar 11, 2026' },
+        { label: 'Subjects Shown', value: subjects.length },
         { label: 'Total Classes', value: totalClasses },
         { label: 'Classes Attended', value: attended },
         { label: 'Overall %', value: pct + '%' },
-        { label: 'Status', value: pct >= 75 ? '✓ Eligible' : '✕ At Risk' }
+        { label: 'Status', value: pct >= 75 ? '\u2713 Eligible' : '\u2715 At Risk' }
     ];
 
     container.innerHTML = rows.map(r => `
@@ -612,6 +674,16 @@ function renderReportPreviewTable() {
     const container = document.getElementById('reportPreviewTable');
     if (!container) return;
 
+    const subjects = getFilteredSubjects();
+
+    if (!subjects.length) {
+        container.innerHTML = `<div style="padding:48px 24px;text-align:center;color:var(--text-muted);">
+          <i data-lucide="search-x" style="width:40px;height:40px;opacity:.3;margin-bottom:12px;display:block;margin-left:auto;margin-right:auto;"></i>
+          <div style="font-size:.875rem">No subjects match the selected filters</div></div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+    }
+
     container.innerHTML = `
     <div class="table-container">
       <table class="admin-table">
@@ -619,7 +691,7 @@ function renderReportPreviewTable() {
           <tr><th>Subject</th><th>Code</th><th>Attended</th><th>Total</th><th>%</th><th>Status</th></tr>
         </thead>
         <tbody>
-          ${MOCK_DATA.subjects.map(s => {
+          ${subjects.map(s => {
         const pct = Math.round(s.attended / s.total * 100);
         const cls = pct >= 85 ? 'success' : pct >= 75 ? 'warning' : 'danger';
         return `<tr>
@@ -639,9 +711,9 @@ function renderRecentExports() {
     const container = document.getElementById('recentExportsList');
     if (!container) return;
     const items = [
-        { icon: 'file-spreadsheet', name: 'Attendance_Feb_Week3.csv', meta: 'CSV • 4.2 KB • Feb 17, 2026', color: '#30D158', bg: 'rgba(48,209,88,0.12)' },
-        { icon: 'file-text', name: 'Monthly_Report_Jan.pdf', meta: 'PDF • 128 KB • Feb 1, 2026', color: '#FF453A', bg: 'rgba(255,69,58,0.12)' },
-        { icon: 'table', name: 'Semester4_Full.xlsx', meta: 'XLSX • 56 KB • Jan 15, 2026', color: '#0A84FF', bg: 'rgba(10,132,255,0.12)' }
+        { icon: 'file-spreadsheet', name: 'Attendance_Mar_Week1.csv', meta: 'CSV \u2022 4.2 KB \u2022 Mar 7, 2026', color: '#30D158', bg: 'rgba(48,209,88,0.12)' },
+        { icon: 'file-text', name: 'Monthly_Report_Feb.pdf', meta: 'PDF \u2022 128 KB \u2022 Mar 1, 2026', color: '#FF453A', bg: 'rgba(255,69,58,0.12)' },
+        { icon: 'table', name: 'Semester4_Full.xlsx', meta: 'XLSX \u2022 56 KB \u2022 Jan 15, 2026', color: '#0A84FF', bg: 'rgba(10,132,255,0.12)' }
     ];
 
     container.innerHTML = items.map(item => `
@@ -658,9 +730,13 @@ function renderRecentExports() {
     if (window.lucide) lucide.createIcons();
 }
 
-function exportCSV() {
+/**
+ * Export filtered subjects as CSV
+ */
+function exportFilteredCSV() {
+    const subjects = getFilteredSubjects();
     const rows = [['Subject', 'Code', 'Attended', 'Total', 'Percentage', 'Status']];
-    MOCK_DATA.subjects.forEach(s => {
+    subjects.forEach(s => {
         const pct = Math.round(s.attended / s.total * 100);
         rows.push([s.name, s.code, s.attended, s.total, pct + '%', pct >= 75 ? 'Eligible' : 'At Risk']);
     });
@@ -670,13 +746,167 @@ function exportCSV() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'AttendX_Report_Feb2026.csv';
+    a.download = 'AttendX_Report_Mar2026.csv';
     a.click();
     URL.revokeObjectURL(url);
     showToast('CSV downloaded successfully!', 'success');
 }
 
-window.exportCSV = exportCSV;
+window.exportCSV = exportFilteredCSV;
+
+/* =========================================================
+   GRADES PAGE
+   ========================================================= */
+let _gradeFilter = 'all';
+
+function initGradesPage() {
+    renderGradeStats();
+    renderGradeCards();
+    renderAssessmentTable();
+
+    // Filter tabs
+    document.querySelectorAll('#gradeFilterTabs .filter-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#gradeFilterTabs .filter-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            _gradeFilter = btn.dataset.filter;
+            renderGradeCards();
+            renderAssessmentTable();
+        });
+    });
+
+    if (window.lucide) lucide.createIcons();
+}
+
+function getFilteredGrades() {
+    let grades = [...MOCK_DATA.gradesData];
+    if (_gradeFilter !== 'all') {
+        grades = grades.filter(g => g.status === _gradeFilter);
+    }
+    return grades;
+}
+
+function renderGradeStats() {
+    const grades = MOCK_DATA.gradesData;
+    const published = grades.filter(g => g.status === 'published');
+    const pending = grades.filter(g => g.status === 'draft');
+
+    // Calculate weighted average
+    const totalScore = published.reduce((a, g) => a + g.score, 0);
+    const totalMax = published.reduce((a, g) => a + g.max_score, 0);
+    const avgPct = totalMax > 0 ? Math.round(totalScore / totalMax * 100) : 0;
+    const gpa = (avgPct / 10).toFixed(1);
+    const highest = published.length > 0 ? Math.max(...published.map(g => Math.round(g.score / g.max_score * 100))) : 0;
+
+    const gpaEl = document.getElementById('gpaValue');
+    if (gpaEl) gpaEl.textContent = gpa;
+
+    const totalEl = document.getElementById('totalAssessments');
+    if (totalEl) totalEl.textContent = grades.length;
+
+    const highEl = document.getElementById('highestScore');
+    if (highEl) highEl.textContent = highest + '%';
+
+    const pendEl = document.getElementById('pendingCount');
+    if (pendEl) pendEl.textContent = pending.length;
+}
+
+function renderGradeCards() {
+    const container = document.getElementById('gradeCardsContainer');
+    if (!container) return;
+
+    const grades = getFilteredGrades();
+
+    // Group by course
+    const courses = {};
+    grades.forEach(g => {
+        if (!courses[g.course_id]) {
+            courses[g.course_id] = { name: g.course_name, color: g.color, assessments: [] };
+        }
+        courses[g.course_id].assessments.push(g);
+    });
+
+    if (Object.keys(courses).length === 0) {
+        container.innerHTML = `<div style="padding:48px 24px;text-align:center;color:var(--text-muted);">
+          <i data-lucide="inbox" style="width:40px;height:40px;opacity:.3;margin-bottom:12px;display:block;margin-left:auto;margin-right:auto;"></i>
+          <div style="font-size:.875rem">No grades match the selected filter</div></div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+    }
+
+    container.innerHTML = Object.entries(courses).map(([code, course]) => {
+        const published = course.assessments.filter(a => a.status === 'published');
+        const totalScore = published.reduce((a, g) => a + g.score, 0);
+        const totalMax = published.reduce((a, g) => a + g.max_score, 0);
+        const pct = totalMax > 0 ? Math.round(totalScore / totalMax * 100) : 0;
+        const pctColor = pct >= 85 ? 'var(--success)' : pct >= 70 ? 'var(--warning)' : 'var(--danger)';
+        const pending = course.assessments.filter(a => a.status === 'draft').length;
+
+        return `
+        <div class="grade-course-card">
+            <div class="grade-course-header">
+                <div class="grade-course-indicator" style="background:${course.color}"></div>
+                <div class="grade-course-info">
+                    <div class="grade-course-code" style="color:${course.color}">${code}</div>
+                    <div class="grade-course-name">${course.name}</div>
+                </div>
+                <div class="grade-course-pct" style="color:${pctColor}">${published.length > 0 ? pct + '%' : '—'}</div>
+            </div>
+            <div class="grade-assessments">
+                ${course.assessments.map(a => {
+                    const aPct = a.status === 'published' ? Math.round(a.score / a.max_score * 100) : 0;
+                    const barColor = a.status === 'draft' ? 'var(--text-faint)' : (aPct >= 85 ? 'var(--success)' : aPct >= 70 ? 'var(--warning)' : 'var(--danger)');
+                    return `
+                    <div class="grade-assessment-row">
+                        <span class="grade-assessment-name">${a.assessment_type}</span>
+                        ${a.status === 'draft'
+                            ? '<span class="badge badge-muted" style="font-size:.625rem">Pending</span>'
+                            : `<div class="grade-assessment-bar-wrap">
+                                <div class="grade-assessment-bar" style="width:${aPct}%;background:${barColor}"></div>
+                              </div>
+                              <span class="grade-assessment-score">${a.score}/${a.max_score}</span>`
+                        }
+                    </div>`;
+                }).join('')}
+            </div>
+            ${pending > 0 ? `<div class="grade-pending-note"><i data-lucide="clock" style="width:12px;height:12px"></i> ${pending} pending result${pending > 1 ? 's' : ''}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+}
+
+function renderAssessmentTable() {
+    const container = document.getElementById('assessmentTable');
+    if (!container) return;
+
+    const grades = getFilteredGrades();
+    const badge = document.getElementById('assessmentCountBadge');
+    if (badge) badge.textContent = grades.length + ' assessment' + (grades.length !== 1 ? 's' : '');
+
+    container.innerHTML = `
+    <div class="table-container">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Subject</th><th>Assessment</th><th>Score</th><th>Max</th><th>%</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          ${grades.map(g => {
+        const pct = g.status === 'published' ? Math.round(g.score / g.max_score * 100) : 0;
+        const cls = g.status === 'draft' ? 'muted' : (pct >= 85 ? 'success' : pct >= 70 ? 'warning' : 'danger');
+        return `<tr>
+              <td><span style="color:${g.color};font-weight:600;font-size:.75rem">${g.course_id}</span></td>
+              <td style="color:var(--text-primary);font-weight:500">${g.assessment_type}</td>
+              <td>${g.status === 'published' ? g.score : '—'}</td>
+              <td>${g.max_score}</td>
+              <td><strong style="color:var(--text-primary)">${g.status === 'published' ? pct + '%' : '—'}</strong></td>
+              <td><span class="badge badge-${cls}">${g.status === 'published' ? (pct >= 85 ? 'Excellent' : pct >= 70 ? 'Good' : 'Needs Work') : 'Pending'}</span></td>
+            </tr>`;
+    }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
 
 /* =========================================================
    SETTINGS PAGE

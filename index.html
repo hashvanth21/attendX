@@ -4,258 +4,144 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description"
-    content="AttendX — Premium dark-mode student attendance dashboard with real-time tracking, analytics, and academic insights.">
-  <title>AttendX — Student Dashboard</title>
+  <meta name="description" content="AttendX — College Attendance Management System. Redirecting to your dashboard...">
+  <title>AttendX — Loading...</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap"
-    rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/globals.css">
-  <link rel="stylesheet" href="styles/sidebar.css">
-  <link rel="stylesheet" href="styles/navbar.css">
-  <link rel="stylesheet" href="styles/dashboard.css">
-  <link rel="stylesheet" href="styles/pages.css">
+
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .loader-container {
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .loader-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #5E5CE6, #30D158);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 28px;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 8px 32px rgba(94, 92, 230, 0.3);
+    }
+
+    .loader-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary, #fff);
+      margin-bottom: 8px;
+    }
+
+    .loader-sub {
+      font-size: 0.875rem;
+      color: var(--text-secondary, #888);
+      margin-bottom: 32px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: #5E5CE6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .loader-error {
+      display: none;
+      margin-top: 24px;
+      padding: 16px 24px;
+      border-radius: 12px;
+      background: rgba(255, 69, 58, 0.1);
+      border: 1px solid rgba(255, 69, 58, 0.2);
+      color: #FF453A;
+      font-size: 0.875rem;
+    }
+
+    .loader-links {
+      display: none;
+      margin-top: 24px;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .loader-links a {
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary, #fff);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .loader-links a:hover {
+      background: rgba(94, 92, 230, 0.15);
+      border-color: rgba(94, 92, 230, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .loader-links a.primary {
+      background: linear-gradient(135deg, #5E5CE6, #7B78F2);
+      border-color: transparent;
+    }
+  </style>
 </head>
 
 <body>
-  <div class="app-wrapper">
+  <div class="loader-container">
+    <div class="loader-logo">AX</div>
+    <div class="loader-title">AttendX</div>
+    <div class="loader-sub" id="loaderSub">Detecting your role and redirecting...</div>
+    <div class="spinner" id="loaderSpinner"></div>
 
-    <!-- ===== SIDEBAR ===== -->
-    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
-      <div class="sidebar-header">
-        <div class="sidebar-logo"><i data-lucide="graduation-cap"></i></div>
-        <div class="sidebar-brand">
-          <span class="sidebar-brand-name">AttendX</span>
-          <span class="sidebar-brand-sub">Attendance System</span>
-        </div>
-      </div>
-      <nav class="sidebar-nav">
-        <div class="sidebar-section-label">Overview</div>
-        <a href="index.html" class="sidebar-link active" aria-current="page">
-          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
-        </a>
-        <a href="attendance.html" class="sidebar-link">
-          <i data-lucide="calendar-check"></i><span>Attendance</span>
-        </a>
-        <a href="analytics.html" class="sidebar-link">
-          <i data-lucide="bar-chart-3"></i><span>Analytics</span>
-        </a>
-        <a href="reports.html" class="sidebar-link">
-          <i data-lucide="file-text"></i><span>Reports</span>
-        </a>
-
-        <div class="sidebar-section-label">Management</div>
-        <a href="faculty.html" class="sidebar-link">
-          <i data-lucide="users"></i><span>Faculty Panel</span>
-        </a>
-        <a href="admin.html" class="sidebar-link">
-          <i data-lucide="shield"></i><span>Admin Panel</span>
-        </a>
-
-        <div class="sidebar-section-label">Other</div>
-        <a href="notifications.html" class="sidebar-link">
-          <i data-lucide="bell"></i><span>Notifications</span>
-          <span class="sidebar-link-badge">3</span>
-        </a>
-        <a href="settings.html" class="sidebar-link">
-          <i data-lucide="settings"></i><span>Settings</span>
-        </a>
-        <a href="#" class="sidebar-link">
-          <i data-lucide="help-circle"></i><span>Help & Support</span>
-        </a>
-      </nav>
-      <div class="sidebar-footer">
-        <div class="sidebar-user">
-          <div class="sidebar-avatar">KS</div>
-          <div class="sidebar-user-info">
-            <span class="sidebar-user-name">Kamalesh Kumar</span>
-            <span class="sidebar-user-role">Student — CS-A</span>
-          </div>
-          <button class="btn-icon" onclick="logout()" title="Logout" style="margin-left: auto; color: var(--danger);">
-            <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- ===== MAIN AREA ===== -->
-    <div class="main-area">
-
-      <!-- Navbar -->
-      <header class="navbar" role="banner">
-        <div class="navbar-left">
-          <button class="navbar-menu-btn btn-icon" id="menuToggle" aria-label="Toggle menu">
-            <i data-lucide="menu"></i>
-          </button>
-          <div class="search-bar">
-            <i data-lucide="search"></i>
-            <input type="text" placeholder="Search subjects, students..." aria-label="Search">
-            <span class="search-shortcut">⌘K</span>
-          </div>
-        </div>
-        <div class="navbar-right">
-          <button class="navbar-icon-btn" aria-label="Toggle theme" id="themeToggle">
-            <i data-lucide="moon"></i>
-          </button>
-          <button class="navbar-icon-btn" aria-label="Notifications">
-            <i data-lucide="bell"></i>
-            <span class="notification-dot"></span>
-          </button>
-          <button class="navbar-icon-btn" aria-label="Download report">
-            <i data-lucide="download"></i>
-          </button>
-          <span class="navbar-divider"></span>
-          <button class="navbar-avatar" aria-label="User menu">KS</button>
-        </div>
-      </header>
-
-      <!-- ===== CONTENT ===== -->
-      <main class="main-content" id="mainContent">
-
-        <!-- Page Header -->
-        <div class="page-header anim-up">
-          <div class="page-header-left">
-            <h1>Good Morning, Kamalesh 👋</h1>
-            <p>Here's your attendance overview for today</p>
-          </div>
-          <div class="flex gap-8">
-            <button class="btn btn-ghost btn-sm">
-              <i data-lucide="calendar" style="width:14px;height:14px"></i>
-              Feb 20, 2026
-            </button>
-            <button class="btn btn-primary btn-sm" id="downloadReport">
-              <i data-lucide="download" style="width:14px;height:14px"></i>
-              Download Report
-            </button>
-          </div>
-        </div>
-
-        <!-- Stats Row -->
-        <div class="stats-row" id="statsRow"></div>
-
-        <!-- Dashboard Grid -->
-        <div class="grid-dashboard">
-
-          <!-- LEFT COLUMN -->
-          <div class="flex flex-col gap-28">
-
-            <!-- Subject Attendance Cards -->
-            <section>
-              <div class="flex items-center justify-between mb-16 anim-up d3">
-                <h3>Subject Attendance</h3>
-                <button class="btn btn-ghost btn-sm">View All</button>
-              </div>
-              <div class="attendance-cards" id="attendanceCards"></div>
-            </section>
-
-            <!-- Attendance Trend Chart -->
-            <section class="glass-card anim-up d5">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Attendance Trend</h3>
-                <div class="chart-range-group">
-                  <button class="chart-range-btn active" data-range="week">Week</button>
-                  <button class="chart-range-btn" data-range="month">Month</button>
-                  <button class="chart-range-btn" data-range="semester">Semester</button>
-                </div>
-              </div>
-              <div class="chart-container">
-                <canvas id="attendanceChart"></canvas>
-              </div>
-            </section>
-
-            <!-- Today's Timetable -->
-            <section class="glass-card anim-up d6">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Today's Schedule</h3>
-                <span class="badge badge-accent">Thursday</span>
-              </div>
-              <div id="timetableList"></div>
-            </section>
-          </div>
-
-          <!-- RIGHT COLUMN -->
-          <div class="flex flex-col gap-28">
-
-            <!-- Overall Progress Ring -->
-            <div class="glass-card anim-right d1"
-              style="display:flex;flex-direction:column;align-items:center;padding:32px 24px;">
-              <div class="label mb-16">Overall Attendance</div>
-              <div class="progress-ring-container">
-                <svg width="150" height="150" viewBox="0 0 150 150">
-                  <circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="7" />
-                  <circle cx="75" cy="75" r="64" fill="none" stroke="url(#progressGradient)" stroke-width="7"
-                    stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402" transform="rotate(-90 75 75)"
-                    id="progressCircle" style="transition: stroke-dashoffset 1.8s cubic-bezier(0.25,0.1,0.25,1)" />
-                  <defs>
-                    <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#5E5CE6" />
-                      <stop offset="100%" stop-color="#30D158" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <span class="progress-ring-text" id="progressText">0%</span>
-              </div>
-              <p style="margin-top:16px;text-align:center;font-size:0.8125rem;color:var(--text-secondary)">You're on
-                track! Keep it up 🎯</p>
-              <div class="flex gap-16 mt-16" style="width:100%">
-                <div style="flex:1;text-align:center;padding:12px;background:var(--success-soft);border-radius:12px;">
-                  <div style="font-size:1.25rem;font-weight:700;color:var(--success);" id="presentCount">0</div>
-                  <div class="caption">Present</div>
-                </div>
-                <div style="flex:1;text-align:center;padding:12px;background:var(--danger-soft);border-radius:12px;">
-                  <div style="font-size:1.25rem;font-weight:700;color:var(--danger);" id="absentCount">0</div>
-                  <div class="caption">Absent</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Announcements -->
-            <div class="glass-card anim-right d3">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Announcements</h3>
-                <button class="btn btn-ghost btn-sm">See All</button>
-              </div>
-              <div id="announcementList"></div>
-            </div>
-
-            <!-- Teachers on Leave -->
-            <div class="glass-card anim-right d5">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Teachers on Leave</h3>
-                <span class="badge badge-warning">Today</span>
-              </div>
-              <div id="teacherLeaveList"></div>
-            </div>
-
-          </div>
-        </div>
-      </main>
+    <div class="loader-error" id="loaderError">
+      Unable to determine your role. Please choose your dashboard below, or try logging in again.
     </div>
 
-    <!-- Mobile Bottom Nav -->
-    <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
-      <a href="index.html" class="mobile-nav-item active"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
-      <a href="#" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
-      <a href="#" class="mobile-nav-item"><i data-lucide="clock"></i><span>Schedule</span></a>
-      <a href="faculty.html" class="mobile-nav-item"><i data-lucide="users"></i><span>Faculty</span></a>
-      <a href="admin.html" class="mobile-nav-item"><i data-lucide="shield"></i><span>Admin</span></a>
-    </nav>
-
+    <div class="loader-links" id="loaderLinks">
+      <a href="student.html">🎓 Student Dashboard</a>
+      <a href="faculty.html">👨‍🏫 Faculty Dashboard</a>
+      <a href="admin.html">🛡️ Admin Dashboard</a>
+      <a href="login.html" class="primary">🔑 Login</a>
+    </div>
   </div>
 
-  <div class="toast-container" id="toastContainer"></div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="js/mockData.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/auth.js"></script>
+  <script>
+    // Redirect immediately to login.html. Centralized auth logic handles routing there.
+    window.location.href = "login.html";
+  </script>
 </body>
 
 </html>

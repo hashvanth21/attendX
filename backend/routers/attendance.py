@@ -1,74 +1,38 @@
 from fastapi import APIRouter, HTTPException, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional
-from firebase_admin import firestore
-from models import AttendanceRecord, SessionBase
-from dependencies import get_current_user
-from datetime import datetime
+from models.sessions import Session as SessionBase, HourlyAttendanceRecord as AttendanceRecord
+from dependencies import get_current_user, require_role, get_db
+from datetime import datetime, timezone
+from services.attendance_service import AttendanceService
 
 router = APIRouter(prefix="/attendance", tags=["Attendance"])
 
-def get_db():
-    return firestore.client()
-
 @router.post("/sessions", status_code=status.HTTP_201_CREATED)
-async def create_session(session: SessionBase, user=Depends(get_current_user)):
-    # Faculty or Admin creates a session for an hour
-    db = get_db()
-    
-    session_data = session.dict()
-    session_data["created_at"] = datetime.now()
-    
-    new_session_ref = db.collection("sessions").document()
-    new_session_ref.set(session_data)
-    
-    return {"id": new_session_ref.id, **session_data}
+async def create_session(session: SessionBase, db: AsyncSession = Depends(get_db), user=Depends(require_role("teacher", "admin"))):
+    """Faculty or Admin creates a session for an hour."""
+    db_session = await AttendanceService.create_session(db, session.dict())
+    return {"id": db_session.id, "course_section_id": db_session.course_section_id, "created_by": db_session.created_by, "status": db_session.status}
 
 @router.get("/sessions/{date}")
-async def get_sessions(date: str, user=Depends(get_current_user)):
-    # date format: YYYY-MM-DD
-    db = get_db()
-    sessions_ref = db.collection("sessions").where("date", "==", date)
-    docs = sessions_ref.stream()
-    
-    sessions = []
-    for doc in docs:
-        data = doc.to_dict()
-        sessions.append({"id": doc.id, **data})
-    
-    return sessions
+async def get_sessions(date: str, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)):
+    """Get all sessions for a given date (YYYY-MM-DD)."""
+    sessions = await AttendanceService.list_sessions(db, date=date)
+    return [{"id": s.id, "course_section_id": s.course_section_id, "created_by": s.created_by, "status": s.status, "is_frozen": s.is_frozen} for s in sessions]
 
 @router.post("/mark", status_code=status.HTTP_200_OK)
-async def mark_attendance(record: AttendanceRecord, user=Depends(get_current_user)):
-    db = get_db()
-    
-    # Check if session exists
-    session_ref = db.collection("sessions").document(record.session_id)
-    if not session_ref.get().exists:
-        raise HTTPException(status_code=404, detail="Session not found")
-        
-    # Check if student exists
-    student_ref = db.collection("students").document(record.student_id)
-    if not student_ref.get().exists:
-        raise HTTPException(status_code=404, detail="Student not found")
+async def mark_attendance(record: AttendanceRecord, db: AsyncSession = Depends(get_db), user=Depends(require_role("teacher", "admin"))):
+    """Teacher/Admin marks attendance for a student in a session."""
+    is_frozen = await AttendanceService.is_session_frozen(db, record.session_id)
+    if is_frozen:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Session is frozen. Contact Admin.")
 
-    # Save attendance record
-    # We use a unique ID based on student + session to allow overriding/updates
-    record_id = f"{record.student_id}_{record.session_id}"
-    attendance_ref = db.collection("attendance").document(record_id)
-    
-    record_data = record.dict()
-    attendance_ref.set(record_data)
-    
-    return {"message": "Attendance marked successfully", "id": record_id}
+    db_record = await AttendanceService.override_attendance(db, record.session_id, record.student_uid, record.status, user["uid"])
+    return {"message": "Attendance marked successfully", "id": db_record.id}
 
 @router.get("/status/{session_id}")
-async def get_session_attendance(session_id: str, user=Depends(get_current_user)):
-    db = get_db()
-    records_ref = db.collection("attendance").where("session_id", "==", session_id)
-    docs = records_ref.stream()
-    
-    records = []
-    for doc in docs:
-        records.append(doc.to_dict())
-        
-    return records
+async def get_session_attendance(session_id: str, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)):
+    """Get all attendance records for a session."""
+    records = await AttendanceService.list_attendance(db, session_id)
+    return [{"id": r.id, "session_id": r.session_id, "student_id": r.student_id, "status": r.status, "check_in_at": r.check_in_at.isoformat() if r.check_in_at else None, "source": r.source} for r in records]
+

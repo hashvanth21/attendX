@@ -1,26 +1,51 @@
 /* =========================================================
    APP.JS — Complete Premium Dashboard Logic
    All 3 dashboards · Animations · Charts · Toasts
+   NOW WIRED TO LIVE API via DataService.js
    ========================================================= */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // Initialize Lucide Icons
   if (window.lucide) lucide.createIcons();
 
   // Detect page & init
   const page = detectPage();
-  if (page === 'student') initStudentDashboard();
-  if (page === 'faculty') initFacultyDashboard();
-  if (page === 'admin') initAdminDashboard();
+  if (page === 'student') await initStudentDashboard();
+  if (page === 'faculty') await initFacultyDashboard();
+  if (page === 'admin') await initAdminDashboard();
 
   // Common
   initSidebarToggle();
   initToastSystem();
   initToggleSwitches();
+  loadNavbarUnreadBadge();
 });
+
+/**
+ * Loads the unread notification count and updates the navbar bell badge.
+ */
+async function loadNavbarUnreadBadge() {
+  try {
+    const result = await window.notificationsApi?.getUnreadCount();
+    const count = result?.unread ?? 0;
+    const dot = document.querySelector('.notification-dot');
+    if (dot) {
+      dot.style.display = count > 0 ? '' : 'none';
+      if (count > 0) dot.setAttribute('data-count', count);
+    }
+    // Also update sidebar badge if present
+    const sidebarBadge = document.getElementById('sidebarUnreadBadge');
+    if (sidebarBadge) sidebarBadge.textContent = count > 0 ? count : '';
+  } catch (e) {
+    // Silently fail — badge stays as-is from HTML default
+  }
+}
 
 function detectPage() {
   const p = window.location.pathname.toLowerCase();
+  // Bypass auth pages so they don't crash expecting DataService
+  if (p.includes('login') || p.includes('index') || p === '/' || p === '') return 'auth';
+  
   if (p.includes('faculty')) return 'faculty';
   if (p.includes('admin')) return 'admin';
   return 'student';
@@ -33,10 +58,27 @@ function initSidebarToggle() {
   const btn = document.getElementById('menuToggle');
   const sidebar = document.getElementById('sidebar');
   if (btn && sidebar) {
-    btn.addEventListener('click', () => sidebar.classList.toggle('open'));
-    // Close on overlay click
-    sidebar.addEventListener('click', (e) => {
-      if (e.target === sidebar) sidebar.classList.remove('open');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sidebar.classList.toggle('open');
+    });
+
+    // Close when clicking outside of the sidebar on mobile
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= 1024 && sidebar.classList.contains('open')) {
+        if (!sidebar.contains(e.target) && !btn.contains(e.target)) {
+          sidebar.classList.remove('open');
+        }
+      }
+    });
+
+    // Close when clicking a sidebar link on mobile
+    sidebar.querySelectorAll('.sidebar-link').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 1024) {
+          sidebar.classList.remove('open');
+        }
+      });
     });
   }
 }
@@ -49,11 +91,11 @@ function initToastSystem() {
     const container = document.getElementById('toastContainer');
     if (!container) return;
 
-    const icons = { success: 'check-circle', error: 'x-circle', warning: 'alert-triangle', info: 'info' };
+    const icons = { success: 'check-circle', error: 'x-circle', warning: 'alert-triangle', info: 'info', danger: 'x-circle' };
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
     toast.innerHTML = `
-      <i data-lucide="${icons[type] || icons.info}" style="width:18px;height:18px;flex-shrink:0;color:var(--${type === 'error' ? 'danger' : type})"></i>
+      <i data-lucide="${icons[type] || icons.info}" style="width:18px;height:18px;flex-shrink:0;color:var(--${type === 'error' || type === 'danger' ? 'danger' : type})"></i>
       <span style="flex:1;color:var(--text-primary)">${message}</span>
       <button class="btn-icon" onclick="this.parentElement.classList.add('removing');setTimeout(()=>this.parentElement.remove(),350)" style="margin-left:8px">
         <i data-lucide="x" style="width:14px;height:14px"></i>
@@ -110,38 +152,91 @@ function animateValue(el, start, end, suffix = '', duration = 800) {
 }
 
 // =========================================================
-// STUDENT DASHBOARD
+// UTILITIES
 // =========================================================
-function initStudentDashboard() {
-  renderStudentStats();
-  renderAttendanceCards();
-  renderProgressRing();
-  renderTimetable();
-  renderAnnouncements();
-  renderTeachersOnLeave();
-  initAttendanceChart();
+function escHtml(str) {
+  if (str === null || str === undefined) return '';
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(str).replace(/[&<>"']/g, m => map[m]);
+}
+
+// =========================================================
+// STUDENT DASHBOARD — Now async, API-powered
+// =========================================================
+let _studentData = null;
+
+async function initStudentDashboard() {
+  // Show loading state
+  const statsRow = document.getElementById('statsRow');
+  if (statsRow) statsRow.innerHTML = '<div class="loading-shimmer" style="height:80px;border-radius:16px;grid-column:1/-1"></div>';
+
+  setGreeting();
+
+  // Load data from API (with mock fallback)
+  _studentData = await DataService.loadStudentDashboard();
+
+  const src = _studentData.source;
+  if (src === 'api') {
+    console.info('[APP] Student dashboard loaded from LIVE API ✓');
+  } else {
+    console.info('[APP] Student dashboard loaded from MOCK DATA (offline mode)');
+  }
+
+  renderStudentStats(_studentData.stats || MOCK_DATA.stats);
+  renderAttendanceCards(_studentData.subjects || MOCK_DATA.subjects);
+  renderProgressRing(_studentData.subjects || MOCK_DATA.subjects);
+  renderTimetable(_studentData.timetable || MOCK_DATA.timetable);
+  renderAnnouncements(_studentData.announcements || MOCK_DATA.announcements);
+  renderTeachersOnLeave(_studentData.teachersOnLeave || MOCK_DATA.teachersOnLeave);
+  initAttendanceChart(_studentData.attendanceTrend || MOCK_DATA.attendanceTrend);
+  renderRecentGrades(_studentData.recentGrades || MOCK_DATA.recentGrades || []);
+  populateSidebarUser();
+}
+
+function setGreeting() {
+  const el = document.getElementById('greetingText');
+  if (el) {
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    const name = sessionStorage.getItem('userName') || 'Student';
+    el.textContent = `${greeting}, ${name} 👋`;
+  }
+}
+
+function populateSidebarUser() {
+  const nameEl = document.getElementById('sidebarUserName');
+  const roleEl = document.getElementById('sidebarUserRole');
+  const avatarEl = document.getElementById('sidebarAvatar');
+  if (nameEl) nameEl.textContent = sessionStorage.getItem('userName') || 'Student';
+  if (roleEl) roleEl.textContent = sessionStorage.getItem('userRole') || 'Student';
+  if (avatarEl) {
+    const name = sessionStorage.getItem('userName') || 'ST';
+    avatarEl.textContent = name.substring(0, 2).toUpperCase();
+  }
 }
 
 // --- Stats ---
-function renderStudentStats() {
+function renderStudentStats(stats) {
   const container = document.getElementById('statsRow');
   if (!container) return;
 
-  container.innerHTML = MOCK_DATA.stats.map((s, i) => `
-    <div class="stat-card anim-up d${i + 1}">
-      <div class="stat-card-icon ${s.iconClass}"><i data-lucide="${s.icon}"></i></div>
-      <div class="stat-card-value" id="statVal${i}">${s.value}</div>
-      <div class="stat-card-label">${s.label}</div>
-      <span class="stat-card-trend ${s.trendDir}">
+  container.innerHTML = stats.map((s, i) => `
+    <div class="stat-card glass-card anim-up d${i + 1}" style="display:flex; flex-direction:column; justify-content:center; padding:16px 20px;">
+      <div class="flex-between mb-8">
+        <div class="stat-card-label" style="margin:0">${escHtml(s.label)}</div>
+        <div class="stat-card-icon ${s.iconClass}"><i data-lucide="${s.icon}"></i></div>
+      </div>
+      <div class="stat-card-value" id="statVal${i}" style="font-size:1.75rem; font-weight:700;">${escHtml(s.value)}</div>
+      <span class="badge ${s.trendDir === 'up' ? 'badge-success' : 'badge-danger'} mt-8" style="align-self: flex-start;">
         <i data-lucide="${s.trendDir === 'up' ? 'trending-up' : 'trending-down'}" style="width:12px;height:12px"></i>
-        ${s.trend}
+        ${escHtml(s.trend)}
       </span>
     </div>`).join('');
 
   if (window.lucide) lucide.createIcons();
 
   // Animate values
-  MOCK_DATA.stats.forEach((s, i) => {
+  stats.forEach((s, i) => {
     const el = document.getElementById('statVal' + i);
     const num = parseFloat(s.value);
     if (!isNaN(num) && el) {
@@ -153,54 +248,47 @@ function renderStudentStats() {
 }
 
 // --- Subject Cards ---
-function renderAttendanceCards() {
-  const container = document.getElementById('attendanceCards');
+function renderAttendanceCards(subjects) {
+  const container = document.getElementById('subjectCards');
   if (!container) return;
 
-  container.innerHTML = MOCK_DATA.subjects.map((sub, i) => {
-    const pct = Math.round((sub.attended / sub.total) * 100);
-    const status = pct >= 85 ? 'good' : pct >= 75 ? 'warning' : 'danger';
+  if (!subjects || subjects.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No subjects found.</div>';
+    return;
+  }
 
-    return `
-      <div class="subject-card status-${status} anim-up d${(i % 6) + 1}">
-        <div class="subject-card-header">
-          <div>
-            <div class="subject-card-name">${sub.name}</div>
-            <div class="subject-card-code">${sub.code}</div>
-          </div>
-        </div>
-        <div class="subject-card-attendance">
-          <span class="subject-card-percentage">${pct}</span>
-          <span class="subject-card-percent-sign">%</span>
-        </div>
-        <div class="subject-card-bar">
-          <div class="subject-card-bar-fill ${status}" style="width:0%" data-width="${pct}%"></div>
-        </div>
-        <div class="subject-card-footer">
-          <span>${sub.attended} / ${sub.total} classes</span>
-          <span>${status === 'good' ? '✓ Safe' : status === 'warning' ? '⚠ Low' : '✕ At Risk'}</span>
-        </div>
-      </div>`;
+  container.innerHTML = subjects.map((sub, i) => {
+    let colorVar, badgeClass, riskText;
+    if (sub.percentage >= 75) { colorVar = '--success'; badgeClass = 'badge-success'; riskText = 'Safe'; }
+    else if (sub.percentage >= 65) { colorVar = '--warning'; badgeClass = 'badge-warning'; riskText = 'Low'; }
+    else { colorVar = '--danger'; badgeClass = 'badge-danger'; riskText = 'At Risk'; }
+
+    return `<div class="glass-card anim-up d${i + 2}" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+      <div class="flex-between">
+        <div style="font-weight:600;font-size:0.875rem;" class="truncate">${escHtml(sub.name)}</div>
+        <span class="badge ${badgeClass}">${riskText}</span>
+      </div>
+      <div class="flex-between" style="font-size:0.75rem;color:var(--text-secondary);margin-top:4px;">
+        <span>${sub.attended}/${sub.total} Classes</span>
+        <span style="font-weight:600;color:var(--text-primary)">${sub.percentage}%</span>
+      </div>
+      <div style="width:100%;height:6px;background:var(--bg-input);border-radius:4px;overflow:hidden;">
+        <div style="width:${sub.percentage}%;height:100%;background:var(${colorVar});border-radius:4px;transition:width 1s var(--ease-apple);"></div>
+      </div>
+    </div>`;
   }).join('');
-
-  // Animate bars
-  setTimeout(() => {
-    document.querySelectorAll('.subject-card-bar-fill').forEach(bar => {
-      bar.style.width = bar.dataset.width;
-    });
-  }, 400);
 }
 
 // --- Progress Ring ---
-function renderProgressRing() {
+function renderProgressRing(subjects) {
   const circle = document.getElementById('progressCircle');
   const text = document.getElementById('progressText');
   const presentEl = document.getElementById('presentCount');
   const absentEl = document.getElementById('absentCount');
   if (!circle) return;
 
-  const total = MOCK_DATA.subjects.reduce((a, s) => a + s.total, 0);
-  const attended = MOCK_DATA.subjects.reduce((a, s) => a + s.attended, 0);
+  const total = subjects.reduce((a, s) => a + s.total, 0);
+  const attended = subjects.reduce((a, s) => a + s.attended, 0);
   const pct = Math.round((attended / total) * 100);
   const r = parseFloat(circle.getAttribute('r'));
   const circ = 2 * Math.PI * r;
@@ -217,51 +305,102 @@ function renderProgressRing() {
 }
 
 // --- Timetable ---
-function renderTimetable() {
-  const container = document.getElementById('timetableList');
+function renderTimetable(timetable) {
+  const container = document.getElementById('todaySchedule');
   if (!container) return;
 
-  container.innerHTML = MOCK_DATA.timetable.map((item, i) => {
+  if (!timetable || timetable.length === 0) {
+    container.innerHTML = '<div class="empty-state">No classes scheduled for today.</div>';
+    return;
+  }
+
+  container.innerHTML = timetable.map((item, i) => {
     const statusBadge = item.status === 'ongoing' ? `<span class="badge badge-accent" style="animation:livePulse 2s infinite">● Live</span>` :
       item.status === 'completed' ? `<span class="badge badge-success">Done</span>` :
-        item.status === 'break' ? '' : '';
-    const roomBadge = item.room ? `<span class="timetable-room">${item.room}</span>` : '';
+        item.status === 'break' ? `<span class="badge badge-warning">Break</span>` : '';
+    
+    // For free periods/breaks
+    if (item.status === 'break') {
+      return `
+      <div class="flex items-center gap-16 py-12 anim-up d${(i % 7) + 1}" style="border-bottom: 1px solid var(--border); padding: 12px 0;">
+        <span style="font-size:0.8125rem; font-weight:600; width:80px; color:var(--text-secondary)">${escHtml(item.time)}</span>
+        <span style="width:12px; height:12px; border-radius:50%; background:var(--warning); flex-shrink:0;"></span>
+        <div style="flex:1; color:var(--text-secondary); font-style:italic;">${escHtml(item.subject)}</div>
+      </div>`;
+    }
 
     return `
-      <div class="timetable-row anim-up d${(i % 7) + 1}">
-        <span class="timetable-time">${item.time}</span>
-        <span class="timetable-indicator" style="background:${item.color}"></span>
-        <div class="timetable-subject">
-          <div class="timetable-subject-name">${item.subject}</div>
-          ${item.teacher ? `<div class="timetable-subject-teacher">${item.teacher}</div>` : ''}
+      <div class="flex items-center gap-16 py-12 anim-up d${(i % 7) + 1}" style="border-bottom: 1px solid var(--border); padding: 12px 0;">
+        <span style="font-size:0.8125rem; font-weight:600; width:80px;">${escHtml(item.time)}</span>
+        <span style="width:12px; height:12px; border-radius:50%; background:${item.color}; flex-shrink:0;"></span>
+        <div style="flex:1;">
+          <div style="font-weight:600; font-size:0.875rem;">${escHtml(item.subject)}</div>
+          <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">
+            <i data-lucide="user" style="width:12px; height:12px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i>${escHtml(item.teacher || 'TBA')}
+            <span style="margin: 0 8px;">•</span>
+            <i data-lucide="map-pin" style="width:12px; height:12px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i>${escHtml(item.room || 'TBA')}
+          </div>
         </div>
-        ${roomBadge}
-        <span class="timetable-status">${statusBadge}</span>
+        <div>${statusBadge}</div>
       </div>`;
   }).join('');
 }
 
 // --- Announcements ---
-function renderAnnouncements() {
+function renderAnnouncements(announcements) {
   const container = document.getElementById('announcementList');
   if (!container) return;
 
-  container.innerHTML = MOCK_DATA.announcements.map((a, i) => `
-    <div class="announcement-item anim-right d${i + 1}">
-      <span class="announcement-tag ${a.tag}">${a.tag}</span>
-      <div class="announcement-title">${a.title}</div>
-      <div class="caption" style="margin-bottom:4px">${a.body}</div>
-      <div class="announcement-meta">${a.meta}</div>
+  if (!announcements || announcements.length === 0) {
+    container.innerHTML = '<div class="empty-state">No new announcements.</div>';
+    return;
+  }
+
+  container.innerHTML = announcements.map((a, i) => `
+    <div class="anim-right d${i + 1}" style="padding: 16px; background: var(--bg-surface); border-radius: var(--radius-md); margin-bottom: 12px; border: 1px solid var(--border);">
+      <div class="flex-between mb-8">
+        <span class="badge badge-accent">${escHtml(a.tag || 'Notice')}</span>
+        <span style="font-size:0.6875rem; color:var(--text-muted);">${escHtml(a.meta || '')}</span>
+      </div>
+      <div style="font-weight:600; font-size:0.875rem; margin-bottom:6px;">${escHtml(a.title)}</div>
+      <div style="font-size:0.8125rem; color:var(--text-secondary); line-height:1.4;">${escHtml(a.body)}</div>
     </div>
   `).join('');
 }
 
+// --- Recent Grades ---
+function renderRecentGrades(grades) {
+  const tbody = document.getElementById("recentGradesTable");
+  if (!tbody) return;
+
+  if (!grades || grades.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">No recent grades available.</td></tr>';
+    return;
+  }
+
+  const gradeColor = (g) => {
+    if (g.startsWith("A")) return "var(--success)";
+    if (g.startsWith("B")) return "var(--info)";
+    if (g.startsWith("C")) return "var(--warning)";
+    return "var(--danger)";
+  };
+
+  tbody.innerHTML = grades.map(g => `
+    <tr>
+      <td style="color:var(--text-primary);font-weight:500">${escHtml(g.subject)}</td>
+      <td>${escHtml(g.type)}</td>
+      <td>${escHtml(g.score)}/${escHtml(g.maxScore)}</td>
+      <td><span class="badge" style="background:${gradeColor(g.grade)}22;color:${gradeColor(g.grade)}">${escHtml(g.grade)}</span></td>
+    </tr>`
+  ).join("");
+}
+
 // --- Teachers On Leave ---
-function renderTeachersOnLeave() {
+function renderTeachersOnLeave(teachersOnLeave) {
   const container = document.getElementById('teacherLeaveList');
   if (!container) return;
 
-  container.innerHTML = MOCK_DATA.teachersOnLeave.map((t, i) => `
+  container.innerHTML = teachersOnLeave.map((t, i) => `
     <div class="teacher-leave-item anim-right d${i + 1}">
       <div class="teacher-avatar-sm" style="background:${t.color}">${t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
       <div class="teacher-leave-info">
@@ -276,24 +415,24 @@ function renderTeachersOnLeave() {
 // --- Attendance Trend Chart ---
 let attendanceChartInstance = null;
 
-function initAttendanceChart() {
-  renderAttendanceChart('week');
+function initAttendanceChart(trendData) {
+  renderAttendanceChart('week', trendData);
 
   // Range buttons
   document.querySelectorAll('.chart-range-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.chart-range-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      renderAttendanceChart(btn.dataset.range);
+      renderAttendanceChart(btn.dataset.range, trendData);
     });
   });
 }
 
-function renderAttendanceChart(range) {
+function renderAttendanceChart(range, trendData) {
   const canvas = document.getElementById('attendanceChart');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  const data = MOCK_DATA.attendanceTrend[range];
+  const data = trendData ? trendData[range] : null;
   if (!data) return;
 
   if (attendanceChartInstance) attendanceChartInstance.destroy();
@@ -352,21 +491,42 @@ function renderAttendanceChart(range) {
 }
 
 // =========================================================
-// FACULTY DASHBOARD
+// FACULTY DASHBOARD — Now async, API-powered
 // =========================================================
-function initFacultyDashboard() {
-  renderFacultyStats();
-  renderFacultyStudentList();
-  renderFacultyChart();
+let _facultyData = null;
+
+async function initFacultyDashboard() {
+  _facultyData = await DataService.loadFacultyDashboard();
+  
+  const src = _facultyData.source;
+  if (src === 'api') console.info('[APP] Faculty dashboard loaded from LIVE API ✓');
+
+  // Check if current session is frozen
+  const activeSession = _facultyData.sessions && _facultyData.sessions[0];
+  if (activeSession && activeSession.is_frozen) {
+    _isFrozen = true;
+    document.getElementById('startStopSessionBtn').disabled = true;
+    document.getElementById('startStopSessionBtn').innerHTML = '<i data-lucide="lock" style="width:14px;height:14px"></i> Session Frozen';
+    document.getElementById('freezeCountdown').style.display = 'flex';
+    document.getElementById('freezeTimerDisplay').innerText = '00:00:00';
+    document.getElementById('freezeTimerDisplay').parentElement.style.background = 'rgba(255, 69, 58, 0.2)';
+    showToast('This session is frozen. Contact Admin to unlock.', 'danger');
+  }
+
+  renderFacultyStats(_facultyData.facultyStudents || MOCK_DATA.facultyStudents);
+  renderFacultyStudentList(_facultyData.facultyStudents || MOCK_DATA.facultyStudents);
+  renderFacultyChart(_facultyData.facultyStudents || MOCK_DATA.facultyStudents);
   startSessionTimer();
 }
 
-function renderFacultyStats() {
+let _isFrozen = false;
+
+function renderFacultyStats(students) {
   const container = document.getElementById('facultyStats');
   if (!container) return;
 
-  const total = MOCK_DATA.facultyStudents.length;
-  const present = MOCK_DATA.facultyStudents.filter(s => s.present).length;
+  const total = students.length;
+  const present = students.filter(s => s.present).length;
   const absent = total - present;
   const pct = Math.round((present / total) * 100);
 
@@ -387,11 +547,11 @@ function renderFacultyStats() {
   if (window.lucide) lucide.createIcons();
 }
 
-function renderFacultyStudentList() {
+function renderFacultyStudentList(students) {
   const container = document.getElementById('facultyStudentList');
   if (!container) return;
 
-  container.innerHTML = MOCK_DATA.facultyStudents.map((student, i) => `
+  container.innerHTML = students.map((student, i) => `
     <div class="student-attendance-row anim-up d${(i % 8) + 1}">
       <div class="student-info">
         <span class="student-roll">${student.roll}</span>
@@ -407,9 +567,14 @@ function renderFacultyStudentList() {
 
 // Global function
 window.toggleStudent = function (index) {
-  MOCK_DATA.facultyStudents[index].present = !MOCK_DATA.facultyStudents[index].present;
-  renderFacultyStudentList();
-  renderFacultyStats();
+  if (_isFrozen) {
+    showToast('Cannot modify attendance: Session is frozen', 'danger');
+    return;
+  }
+  const students = (_facultyData && _facultyData.facultyStudents) || MOCK_DATA.facultyStudents;
+  students[index].present = !students[index].present;
+  renderFacultyStudentList(students);
+  renderFacultyStats(students);
   if (window.lucide) lucide.createIcons();
 };
 
@@ -417,12 +582,12 @@ window.toggleStudent = function (index) {
 window.renderFacultyStudentList = renderFacultyStudentList;
 window.renderFacultyStats = renderFacultyStats;
 
-function renderFacultyChart() {
+function renderFacultyChart(students) {
   const canvas = document.getElementById('facultyChart');
   if (!canvas) return;
 
-  const present = MOCK_DATA.facultyStudents.filter(s => s.present).length;
-  const absent = MOCK_DATA.facultyStudents.length - present;
+  const present = students.filter(s => s.present).length;
+  const absent = students.length - present;
 
   new Chart(canvas.getContext('2d'), {
     type: 'doughnut',
@@ -469,24 +634,38 @@ function startSessionTimer() {
 }
 
 // =========================================================
-// ADMIN DASHBOARD
+// ADMIN DASHBOARD — Now async, API-powered
 // =========================================================
-function initAdminDashboard() {
-  renderAdminStats();
-  renderAdminUsersTable();
-  renderAdminCoursesTable();
-  renderAdminChart();
+let _adminData = null;
+
+async function initAdminDashboard() {
+  const statsContainer = document.getElementById('adminStats');
+  if (statsContainer) statsContainer.innerHTML = '<div class="loading-shimmer" style="height:80px;border-radius:16px;grid-column:1/-1"></div>';
+
+  _adminData = await DataService.loadAdminDashboard();
+
+  const src = _adminData.source;
+  if (src === 'api') console.info('[APP] Admin dashboard loaded from LIVE API ✓');
+
+  renderAdminStats(_adminData);
+  renderAdminUsersTable(_adminData.adminUsers || MOCK_DATA.adminUsers);
+  renderAdminCoursesTable(_adminData.adminCourses || MOCK_DATA.adminCourses);
+  renderAdminChart(_adminData.adminCourses || MOCK_DATA.adminCourses);
+  initBulkImport();
 }
 
-function renderAdminStats() {
+function renderAdminStats(data) {
   const container = document.getElementById('adminStats');
   if (!container) return;
 
+  const users = data.adminUsers || MOCK_DATA.adminUsers;
+  const courses = data.adminCourses || MOCK_DATA.adminCourses;
+
   const stats = [
-    { icon: 'users', label: 'Total Users', value: MOCK_DATA.adminUsers.length, iconClass: 'accent' },
-    { icon: 'book-open', label: 'Active Courses', value: MOCK_DATA.adminCourses.length, iconClass: 'success' },
-    { icon: 'user-check', label: 'Faculty', value: MOCK_DATA.adminUsers.filter(u => u.role === 'Faculty').length, iconClass: 'info' },
-    { icon: 'alert-circle', label: 'On Leave', value: MOCK_DATA.adminUsers.filter(u => u.status === 'on-leave').length, iconClass: 'warning' }
+    { icon: 'users', label: 'Total Users', value: users.length, iconClass: 'accent' },
+    { icon: 'book-open', label: 'Active Courses', value: courses.length, iconClass: 'success' },
+    { icon: 'user-check', label: 'Faculty', value: users.filter(u => u.role === 'Faculty' || u.role === 'Teacher' || u.role === 'teacher').length, iconClass: 'info' },
+    { icon: 'alert-circle', label: 'On Leave', value: users.filter(u => u.status === 'on-leave').length, iconClass: 'warning' }
   ];
 
   container.innerHTML = stats.map((s, i) => `
@@ -499,12 +678,13 @@ function renderAdminStats() {
   if (window.lucide) lucide.createIcons();
 }
 
-function renderAdminUsersTable() {
+function renderAdminUsersTable(users) {
   const container = document.getElementById('adminUsersTable');
   if (!container) return;
 
   const roleBadge = (role) => {
-    const cls = role === 'Admin' ? 'danger' : role === 'Faculty' ? 'info' : 'accent';
+    const r = role.toLowerCase();
+    const cls = r === 'admin' ? 'danger' : r === 'faculty' || r === 'teacher' ? 'info' : 'accent';
     return `<span class="badge badge-${cls}">${role}</span>`;
   };
   const statusBadge = (status) => {
@@ -526,21 +706,21 @@ function renderAdminUsersTable() {
           </tr>
         </thead>
         <tbody>
-          ${MOCK_DATA.adminUsers.map(u => `
+          ${users.map(u => `
             <tr>
               <td>
                 <div class="user-cell">
-                  <div class="user-avatar-sm" style="background:${u.color}">${u.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
-                  <span style="color:var(--text-primary);font-weight:500">${u.name}</span>
+                  <div class="user-avatar-sm" style="background:${u.color || '#5E5CE6'}">${(u.name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
+                  <span style="color:var(--text-primary);font-weight:500">${u.name || 'Unknown'}</span>
                 </div>
               </td>
-              <td>${u.email}</td>
-              <td>${roleBadge(u.role)}</td>
-              <td>${u.department}</td>
-              <td>${statusBadge(u.status)}</td>
+              <td>${u.email || ''}</td>
+              <td>${roleBadge(u.role || 'Student')}</td>
+              <td>${u.department || 'General'}</td>
+              <td>${statusBadge(u.status || 'active')}</td>
               <td>
                 <div class="flex gap-4">
-                  <button class="btn-icon" aria-label="Edit"><i data-lucide="edit-2" style="width:14px;height:14px"></i></button>
+                  <button class="btn-icon" aria-label="Edit" onclick="editUserRole('${u.uid || ''}')"><i data-lucide="edit-2" style="width:14px;height:14px"></i></button>
                   <button class="btn-icon" aria-label="Delete"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
                 </div>
               </td>
@@ -553,7 +733,26 @@ function renderAdminUsersTable() {
   if (window.lucide) lucide.createIcons();
 }
 
-function renderAdminCoursesTable() {
+// Edit user role (Admin action)
+window.editUserRole = async function(uid) {
+  if (!uid) return;
+  const newRole = prompt('Enter new role (student, teacher, admin):');
+  if (!newRole || !['student', 'teacher', 'admin'].includes(newRole.toLowerCase())) {
+    showToast('Invalid role. Must be student, teacher, or admin.', 'warning');
+    return;
+  }
+  try {
+    await window.adminApi.updateRole(uid, newRole.toLowerCase());
+    showToast(`User role updated to ${newRole}`, 'success');
+    DataService.clearCache('adminUsers');
+    _adminData = await DataService.loadAdminDashboard();
+    renderAdminUsersTable(_adminData.adminUsers);
+  } catch (err) {
+    showToast('Failed to update role: ' + err.message, 'error');
+  }
+};
+
+function renderAdminCoursesTable(courses) {
   const container = document.getElementById('adminCoursesTable');
   if (!container) return;
 
@@ -571,7 +770,7 @@ function renderAdminCoursesTable() {
           </tr>
         </thead>
         <tbody>
-          ${MOCK_DATA.adminCourses.map(c => `
+          ${courses.map(c => `
             <tr>
               <td><span style="font-weight:600;color:var(--accent-soft);font-size:0.75rem">${c.code}</span></td>
               <td style="color:var(--text-primary);font-weight:500">${c.name}</td>
@@ -593,11 +792,10 @@ function renderAdminCoursesTable() {
   if (window.lucide) lucide.createIcons();
 }
 
-function renderAdminChart() {
+function renderAdminChart(courses) {
   const canvas = document.getElementById('adminChart');
   if (!canvas) return;
 
-  const courses = MOCK_DATA.adminCourses;
   const colors = ['#5E5CE6', '#0A84FF', '#30D158', '#FF9F0A', '#FF453A', '#BF5AF2'];
 
   new Chart(canvas.getContext('2d'), {
@@ -640,4 +838,145 @@ function renderAdminChart() {
       }
     }
   });
+}
+
+/* =========================================================
+   BULK IMPORT LOGIC
+   Dropzone, CSV Parsing, Preview, and API Import
+   ========================================================= */
+let _importedRows = [];
+
+function initBulkImport() {
+  const dropzone = document.getElementById('csvDropzone');
+  const fileInput = document.getElementById('csvFileInput');
+  if (!dropzone || !fileInput) return;
+
+  // Click to open file picker
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  // File selected
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) handleCSVFile(e.target.files[0]);
+  });
+
+  // Drag & drop
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('drag-over');
+  });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length > 0) handleCSVFile(e.dataTransfer.files[0]);
+  });
+
+  // Template download
+  document.getElementById('downloadTemplateBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const template = 'email,name,role,department\nstudent@college.edu,Student Name,student,CS\nfaculty@college.edu,Faculty Name,teacher,CS\n';
+    const blob = new Blob([template], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'attendx_import_template.csv';
+    a.click(); URL.revokeObjectURL(url);
+    showToast('Template downloaded', 'success');
+  });
+
+  // Clear
+  document.getElementById('clearImportBtn')?.addEventListener('click', () => {
+    _importedRows = [];
+    document.getElementById('importPreviewArea').style.display = 'none';
+    document.getElementById('csvDropzone').style.display = '';
+    fileInput.value = '';
+  });
+
+  // Execute Import
+  document.getElementById('executeImportBtn')?.addEventListener('click', async () => {
+    if (_importedRows.length === 0) return;
+    showToast(`Importing ${_importedRows.length} users...`, 'info');
+    try {
+      const result = await window.adminApi?.bulkImport(_importedRows);
+      if (result) {
+        showToast(`${result.created} users imported! ${result.errors?.length || 0} errors`, result.errors?.length ? 'warning' : 'success');
+        if (result.errors?.length > 0) {
+          console.warn('Import errors:', result.errors);
+        }
+      }
+    } catch (e) {
+      console.error('Bulk import failed:', e);
+      showToast('Import failed — check console for details', 'error');
+    }
+  });
+}
+
+function handleCSVFile(file) {
+  if (!file.name.endsWith('.csv')) {
+    showToast('Please upload a .csv file', 'error');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('File size must be under 5MB', 'error');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const lines = e.target.result.split('\n').filter(l => l.trim());
+    if (lines.length < 2) {
+      showToast('CSV must have a header row and at least one data row', 'error');
+      return;
+    }
+
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const emailIdx = headers.indexOf('email');
+    const nameIdx = headers.indexOf('name');
+    const roleIdx = headers.indexOf('role');
+    const deptIdx = headers.indexOf('department');
+
+    if (emailIdx === -1 || nameIdx === -1) {
+      showToast('CSV must have "email" and "name" columns', 'error');
+      return;
+    }
+
+    _importedRows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(c => c.trim());
+      if (!cols[emailIdx]) continue;
+      _importedRows.push({
+        email: cols[emailIdx],
+        name: cols[nameIdx] || '',
+        role: cols[roleIdx] || 'student',
+        department: cols[deptIdx] || ''
+      });
+    }
+
+    // Show preview
+    document.getElementById('csvDropzone').style.display = 'none';
+    document.getElementById('importPreviewArea').style.display = '';
+    document.getElementById('importFileName').textContent = file.name;
+    document.getElementById('importRowCount').textContent = _importedRows.length + ' rows';
+
+    const previewTable = document.getElementById('importPreviewTable');
+    previewTable.innerHTML = `
+    <div class="table-container">
+      <table class="admin-table">
+        <thead><tr><th>#</th><th>Email</th><th>Name</th><th>Role</th><th>Department</th></tr></thead>
+        <tbody>
+          ${_importedRows.slice(0, 50).map((r, i) => `
+            <tr>
+              <td style="color:var(--text-faint)">${i + 1}</td>
+              <td style="color:var(--text-primary);font-weight:500">${r.email}</td>
+              <td>${r.name}</td>
+              <td><span class="badge badge-${r.role === 'admin' ? 'danger' : r.role === 'teacher' ? 'accent' : 'success'}">${r.role}</span></td>
+              <td style="color:var(--text-muted)">${r.department}</td>
+            </tr>`).join('')}
+          ${_importedRows.length > 50 ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);font-size:.8125rem;">... and ${_importedRows.length - 50} more rows</td></tr>` : ''}
+        </tbody>
+      </table>
+    </div>`;
+
+    showToast(`${_importedRows.length} rows parsed — review and import`, 'info');
+  };
+  reader.readAsText(file);
 }

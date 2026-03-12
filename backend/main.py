@@ -1,12 +1,23 @@
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import json
 import firebase_admin
 from firebase_admin import credentials
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from dotenv import load_dotenv
 
-from routers import students, attendance
+from routers import (
+    auth, students, attendance, sessions, grades,
+    notifications, admin, analytics, exports,
+    courses, timetable, teachers,
+)
 from dependencies import get_current_user
 
 # Load environment variables
@@ -35,7 +46,10 @@ else:
     print("[INFO] Firebase already initialized.")
 
 # ── App & Middleware ────────────────────────────────────────────────────────────
+limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(title="AttendX API", version="1.0.0")
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
@@ -46,8 +60,18 @@ app.add_middleware(
 )
 
 # ── Routers ─────────────────────────────────────────────────────────────────────
+app.include_router(auth.router)
 app.include_router(students.router)
+app.include_router(teachers.router)
+app.include_router(courses.router)
+app.include_router(timetable.router)
 app.include_router(attendance.router)
+app.include_router(sessions.router)
+app.include_router(grades.router)
+app.include_router(notifications.router)
+app.include_router(admin.router)
+app.include_router(analytics.router)
+app.include_router(exports.router)
 
 # ── Core Routes ─────────────────────────────────────────────────────────────────
 @app.get("/")
@@ -58,9 +82,16 @@ async def root():
 async def health():
     return {"status": "ok"}
 
-@app.get("/me")
-async def get_me(user=Depends(get_current_user)):
-    return {"uid": user.get("uid"), "email": user.get("email")}
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Catch-all for unhandled exceptions — returns clean JSON 500."""
+    import traceback
+    traceback.print_exc()
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An internal server error occurred. Please try again."},
+    )
 
 if __name__ == "__main__":
     import uvicorn

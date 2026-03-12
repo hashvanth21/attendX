@@ -23,12 +23,12 @@ const MOCK_DATA = {
 
     // Subject Attendance
     subjects: [
-        { name: 'Data Structures & Algorithms', code: 'CS201', attended: 38, total: 40, color: '#22C55E' },
-        { name: 'Operating Systems', code: 'CS202', attended: 35, total: 38, color: '#22C55E' },
-        { name: 'Database Management', code: 'CS203', attended: 30, total: 36, color: '#F59E0B' },
-        { name: 'Computer Networks', code: 'CS204', attended: 25, total: 35, color: '#EF4444' },
-        { name: 'Software Engineering', code: 'CS205', attended: 32, total: 38, color: '#22C55E' },
-        { name: 'Discrete Mathematics', code: 'MA201', attended: 28, total: 40, color: '#EF4444' }
+        { name: 'Data Structures & Algorithms', code: 'CS201', attended: 38, total: 40, percentage: 95, color: '#22C55E' },
+        { name: 'Operating Systems', code: 'CS202', attended: 35, total: 38, percentage: 92, color: '#22C55E' },
+        { name: 'Database Management', code: 'CS203', attended: 30, total: 36, percentage: 83, color: '#F59E0B' },
+        { name: 'Computer Networks', code: 'CS204', attended: 25, total: 35, percentage: 71, color: '#EF4444' },
+        { name: 'Software Engineering', code: 'CS205', attended: 32, total: 38, percentage: 84, color: '#22C55E' },
+        { name: 'Discrete Mathematics', code: 'MA201', attended: 28, total: 40, percentage: 70, color: '#EF4444' }
     ],
 
     // Timetable
@@ -74,7 +74,7 @@ const MOCK_DATA = {
         {
             hour: 1, time: '09:00–10:00', subject: 'Data Structures & Algorithms',
             code: 'CS201', teacher: 'Dr. Priya Sharma', room: 'LH-301', color: '#6366F1',
-            status: 'completed', totalStudents: 65
+            status: 'completed', totalStudents: 65, is_frozen: true
         },
         {
             hour: 2, time: '10:00–11:00', subject: 'Operating Systems',
@@ -215,5 +215,23 @@ const MOCK_DATA = {
         { code: 'CS204', name: 'Computer Networks', faculty: 'Prof. Vikram Singh', students: 60, semester: 4, avgAttendance: 71 },
         { code: 'CS205', name: 'Software Engineering', faculty: 'Dr. Meena Patel', students: 55, semester: 4, avgAttendance: 91 },
         { code: 'MA201', name: 'Discrete Mathematics', faculty: 'Prof. Suresh Nair', students: 70, semester: 4, avgAttendance: 73 }
+    ],
+
+    // =========================================================
+    // GRADES DATA
+    // =========================================================
+    gradesData: [
+        { course_id: 'CS201', course_name: 'Data Structures & Algorithms', assessment_type: 'Mid-Semester', score: 42, max_score: 50, status: 'published', color: '#6366F1' },
+        { course_id: 'CS201', course_name: 'Data Structures & Algorithms', assessment_type: 'Assignment 1', score: 18, max_score: 20, status: 'published', color: '#6366F1' },
+        { course_id: 'CS201', course_name: 'Data Structures & Algorithms', assessment_type: 'Final Exam', score: 0, max_score: 100, status: 'draft', color: '#6366F1' },
+        { course_id: 'CS202', course_name: 'Operating Systems', assessment_type: 'Mid-Semester', score: 38, max_score: 50, status: 'published', color: '#22C55E' },
+        { course_id: 'CS202', course_name: 'Operating Systems', assessment_type: 'Lab Test', score: 24, max_score: 25, status: 'published', color: '#22C55E' },
+        { course_id: 'CS203', course_name: 'Database Management', assessment_type: 'Mid-Semester', score: 35, max_score: 50, status: 'published', color: '#F59E0B' },
+        { course_id: 'CS203', course_name: 'Database Management', assessment_type: 'Project', score: 0, max_score: 30, status: 'draft', color: '#F59E0B' },
+        { course_id: 'CS204', course_name: 'Computer Networks', assessment_type: 'Mid-Semester', score: 30, max_score: 50, status: 'published', color: '#EF4444' },
+        { course_id: 'CS204', course_name: 'Computer Networks', assessment_type: 'Assignment 1', score: 15, max_score: 20, status: 'published', color: '#EF4444' },
+        { course_id: 'CS205', course_name: 'Software Engineering', assessment_type: 'Mid-Semester', score: 44, max_score: 50, status: 'published', color: '#3B82F6' },
+        { course_id: 'CS205', course_name: 'Software Engineering', assessment_type: 'Case Study', score: 0, max_score: 25, status: 'draft', color: '#3B82F6' },
+        { course_id: 'MA201', course_name: 'Discrete Mathematics', assessment_type: 'Mid-Semester', score: 28, max_score: 50, status: 'published', color: '#8B5CF6' }
     ]
 };

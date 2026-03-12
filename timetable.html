@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AttendX — Weekly timetable view with color-coded classes and room information.">
+  <title>AttendX — Timetable</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <link rel="stylesheet" href="styles/globals.css">
+  <link rel="stylesheet" href="styles/sidebar.css">
+  <link rel="stylesheet" href="styles/navbar.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/pages.css">
+  <link rel="stylesheet" href="styles/student.css">
+</head>
+
+<body>
+  <div class="app-wrapper">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i data-lucide="graduation-cap"></i></div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-name">AttendX</span>
+          <span class="sidebar-brand-sub">Student Portal</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <a href="student.html" class="sidebar-link">
+          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="attendance.html" class="sidebar-link">
+          <i data-lucide="calendar-check"></i><span>Attendance</span>
+        </a>
+        <a href="analytics.html" class="sidebar-link">
+          <i data-lucide="bar-chart-3"></i><span>Analytics</span>
+        </a>
+
+        <div class="sidebar-section-label">Academics</div>
+        <a href="courses.html" class="sidebar-link">
+          <i data-lucide="book-open"></i><span>Courses</span>
+        </a>
+        <a href="grades.html" class="sidebar-link">
+          <i data-lucide="award"></i><span>Grades</span>
+        </a>
+        <a href="timetable.html" class="sidebar-link active" aria-current="page">
+          <i data-lucide="calendar"></i><span>Timetable</span>
+        </a>
+
+        <div class="sidebar-section-label">Other</div>
+        <a href="notifications.html" class="sidebar-link">
+          <i data-lucide="bell"></i><span>Notifications</span>
+        </a>
+        <a href="settings.html" class="sidebar-link">
+          <i data-lucide="settings"></i><span>Settings</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">ST</div>
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Student</span>
+            <span class="sidebar-user-role">Student</span>
+          </div>
+          <button class="btn-icon" onclick="logout()" title="Logout" style="margin-left:auto;color:var(--danger);">
+            <i data-lucide="log-out" style="width:18px;height:18px;"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN AREA ===== -->
+    <div class="main-area">
+
+      <!-- Navbar -->
+      <header class="navbar" role="banner">
+        <div class="navbar-left">
+          <button class="navbar-menu-btn btn-icon" id="menuToggle" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2 style="font-size:1rem;font-weight:600;">Weekly Timetable</h2>
+        </div>
+        <div class="navbar-right">
+          <button class="navbar-icon-btn" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notification-dot"></span>
+          </button>
+          <span class="navbar-divider"></span>
+          <button class="navbar-avatar" aria-label="User menu">ST</button>
+        </div>
+      </header>
+
+      <!-- ===== CONTENT ===== -->
+      <main class="main-content" id="mainContent">
+
+        <!-- Page Header -->
+        <div class="page-header anim-up">
+          <div class="page-header-left">
+            <h1>Weekly Timetable</h1>
+            <p>Your class schedule for the current semester</p>
+          </div>
+          <div class="flex gap-8">
+            <span class="badge badge-accent" id="todayBadge"></span>
+            <button class="btn btn-ghost btn-sm" id="downloadBtn">
+              <i data-lucide="download" style="width:14px;height:14px"></i>
+              Export
+            </button>
+          </div>
+        </div>
+
+        <!-- Timetable Grid -->
+        <div class="timetable-wrapper anim-up d1">
+          <div class="timetable-scroll">
+            <table class="timetable-grid" id="timetableGrid">
+              <thead>
+                <tr>
+                  <th class="tt-corner">Day / Hour</th>
+                  <th class="tt-hour">9:00 AM<br><span class="caption">Hour 1</span></th>
+                  <th class="tt-hour">10:00 AM<br><span class="caption">Hour 2</span></th>
+                  <th class="tt-hour">11:00 AM<br><span class="caption">Hour 3</span></th>
+                  <th class="tt-hour">12:00 PM<br><span class="caption">Lunch</span></th>
+                  <th class="tt-hour">1:00 PM<br><span class="caption">Hour 4</span></th>
+                  <th class="tt-hour">2:00 PM<br><span class="caption">Hour 5</span></th>
+                  <th class="tt-hour">3:00 PM<br><span class="caption">Hour 6</span></th>
+                  <th class="tt-hour">4:00 PM<br><span class="caption">Hour 7</span></th>
+                </tr>
+              </thead>
+              <tbody id="timetableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Today's Classes Summary -->
+        <div class="tt-today-section anim-up d2">
+          <h3>Today's Classes</h3>
+          <div class="tt-today-cards" id="todayCards"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
+      <a href="student.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="attendance.html" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
+      <a href="timetable.html" class="mobile-nav-item active"><i data-lucide="clock"></i><span>Schedule</span></a>
+      <a href="courses.html" class="mobile-nav-item"><i data-lucide="book-open"></i><span>Courses</span></a>
+      <a href="grades.html" class="mobile-nav-item"><i data-lucide="award"></i><span>Grades</span></a>
+    </nav>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script>
+    // ── Timetable Data ──
+    const TIMETABLE = {
+      Mon: [
+        { hour: 1, code: "CS201", name: "Data Structures", teacher: "Dr. Kumar", room: "LH-201", type: "Lecture", color: "#5E5CE6" },
+        { hour: 2, code: null },
+        { hour: 3, code: "CS202", name: "Database Systems", teacher: "Dr. Patel", room: "Lab-302", type: "Lab", color: "#FF9F0A" },
+        { hour: 4, code: null },
+        { hour: 5, code: null },
+        { hour: 6, code: null },
+        { hour: 7, code: "MA201", name: "Math IV", teacher: "Prof. Gupta", room: "LH-301", type: "Tutorial", color: "#FF453A" },
+        { hour: 8, code: null },
+      ],
+      Tue: [
+        { hour: 1, code: null },
+        { hour: 2, code: "CS301", name: "Operating Systems", teacher: "Prof. Singh", room: "LH-104", type: "Lecture", color: "#0A84FF" },
+        { hour: 3, code: null },
+        { hour: 4, code: null },
+        { hour: 5, code: "CS303", name: "Computer Networks", teacher: "Dr. Sharma", room: "LH-105", type: "Lecture", color: "#30D158" },
+        { hour: 6, code: null },
+        { hour: 7, code: null },
+        { hour: 8, code: null },
+      ],
+      Wed: [
+        { hour: 1, code: "MA201", name: "Math IV", teacher: "Prof. Gupta", room: "LH-301", type: "Lecture", color: "#FF453A" },
+        { hour: 2, code: null },
+        { hour: 3, code: "CS201", name: "Data Structures", teacher: "Dr. Kumar", room: "LH-201", type: "Lecture", color: "#5E5CE6" },
+        { hour: 4, code: null },
+        { hour: 5, code: null },
+        { hour: 6, code: "CS202", name: "Database Systems", teacher: "Dr. Patel", room: "LH-203", type: "Lecture", color: "#FF9F0A" },
+        { hour: 7, code: null },
+        { hour: 8, code: null },
+      ],
+      Thu: [
+        { hour: 1, code: null },
+        { hour: 2, code: "CS301", name: "Operating Systems", teacher: "Prof. Singh", room: "LH-104", type: "Lecture", color: "#0A84FF" },
+        { hour: 3, code: null },
+        { hour: 4, code: null },
+        { hour: 5, code: "CS303", name: "Computer Networks", teacher: "Dr. Sharma", room: "Lab-101", type: "Lab", color: "#30D158" },
+        { hour: 6, code: null },
+        { hour: 7, code: null },
+        { hour: 8, code: null },
+      ],
+      Fri: [
+        { hour: 1, code: "CS201", name: "Data Structures", teacher: "Dr. Kumar", room: "LH-201", type: "Lecture", color: "#5E5CE6" },
+        { hour: 2, code: null },
+        { hour: 3, code: "MA201", name: "Math IV", teacher: "Prof. Gupta", room: "LH-301", type: "Lecture", color: "#FF453A" },
+        { hour: 4, code: null },
+        { hour: 5, code: null },
+        { hour: 6, code: "CS202", name: "Database Systems", teacher: "Dr. Patel", room: "Lab-302", type: "Lab", color: "#FF9F0A" },
+        { hour: 7, code: null },
+        { hour: 8, code: null },
+      ],
+      Sat: [
+        { hour: 1, code: null },
+        { hour: 2, code: "CS303", name: "Computer Networks", teacher: "Dr. Sharma", room: "Lab-101", type: "Lab", color: "#30D158" },
+        { hour: 3, code: "HS101", name: "Communication", teacher: "Ms. Nair", room: "LH-401", type: "Lecture", color: "#FFD60A" },
+        { hour: 4, code: null },
+        { hour: 5, code: null },
+        { hour: 6, code: null },
+        { hour: 7, code: null },
+        { hour: 8, code: null },
+      ],
+    };
+
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const DAY_FULL = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      setTodayBadge();
+      renderTimetableGrid();
+      renderTodayCards();
+      initSidebar();
+    });
+
+    function getTodayKey() {
+      const d = new Date().getDay(); // 0=Sun
+      const map = [null, "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      return map[d] || "Mon";
+    }
+
+    function setTodayBadge() {
+      const el = document.getElementById("todayBadge");
+      if (el) {
+        const today = getTodayKey();
+        el.textContent = `Today: ${DAY_FULL[today] || "Sunday"}`;
+      }
+    }
+
+    function renderTimetableGrid() {
+      const tbody = document.getElementById("timetableBody");
+      if (!tbody) return;
+
+      const today = getTodayKey();
+
+      tbody.innerHTML = DAYS.map(day => {
+        const isToday = day === today;
+        const cells = TIMETABLE[day].map((slot, i) => {
+          if (i === 3) {
+            // Lunch break
+            return `<td class="tt-cell tt-lunch"><span class="tt-lunch-text">🍽️</span></td>`;
+          }
+          if (!slot.code) {
+            return `<td class="tt-cell tt-free"><span class="tt-free-text">—</span></td>`;
+          }
+          return `
+            <td class="tt-cell tt-class" style="--slot-color: ${slot.color}">
+              <div class="tt-class-card">
+                <div class="tt-class-code">${slot.code}</div>
+                <div class="tt-class-name">${slot.name}</div>
+                <div class="tt-class-meta">
+                  <span>${slot.room}</span>
+                  <span class="tt-class-type">${slot.type}</span>
+                </div>
+              </div>
+            </td>`;
+        }).join("");
+
+        return `
+          <tr class="${isToday ? 'tt-row-today' : ''}">
+            <td class="tt-day ${isToday ? 'tt-day-today' : ''}">
+              <div class="tt-day-name">${day}</div>
+              ${isToday ? '<span class="tt-today-dot"></span>' : ''}
+            </td>
+            ${cells}
+          </tr>`;
+      }).join("");
+    }
+
+    function renderTodayCards() {
+      const container = document.getElementById("todayCards");
+      if (!container) return;
+
+      const today = getTodayKey();
+      const classes = (TIMETABLE[today] || []).filter(s => s.code);
+
+      if (classes.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:24px;">No classes today! 🎉</p>';
+        return;
+      }
+
+      const hours = ["9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
+
+      container.innerHTML = classes.map(c => `
+        <div class="tt-today-card" style="border-left: 3px solid ${c.color}">
+          <div class="flex items-center justify-between">
+            <span style="font-size:0.8125rem;font-weight:600;color:var(--text-primary)">${c.name}</span>
+            <span class="badge" style="background:${c.color}20;color:${c.color};font-size:0.625rem">${c.type}</span>
+          </div>
+          <div class="flex items-center gap-12" style="margin-top:6px;font-size:0.75rem;color:var(--text-muted)">
+            <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;vertical-align:-2px"></i> ${hours[c.hour - 1]}</span>
+            <span><i data-lucide="map-pin" style="width:12px;height:12px;display:inline;vertical-align:-2px"></i> ${c.room}</span>
+            <span><i data-lucide="user" style="width:12px;height:12px;display:inline;vertical-align:-2px"></i> ${c.teacher}</span>
+          </div>
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function initSidebar() {
+      const toggle = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      if (toggle && sidebar) {
+        toggle.addEventListener("click", () => {
+          sidebar.classList.toggle("collapsed");
+          document.querySelector(".main-area").classList.toggle("expanded");
+        });
+      }
+    }
+
+    function logout() {
+      if (typeof firebase !== "undefined" && firebase.auth) {
+        firebase.auth().signOut().then(() => window.location.href = "login.html");
+      } else {
+        window.location.href = "login.html";
+      }
+    }
+  </script>
+
+  <style>
+    /* ===== TIMETABLE GRID STYLES ===== */
+    .timetable-wrapper {
+      background: var(--bg-card);
+      backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .timetable-scroll {
+      overflow-x: auto;
+    }
+
+    .timetable-grid {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    .timetable-grid th {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      min-width: 110px;
+    }
+
+    .tt-corner {
+      min-width: 80px !important;
+      text-align: left !important;
+      padding-left: 20px !important;
+      color: var(--text-muted) !important;
+    }
+
+    /* Day column */
+    .tt-day {
+      padding: 16px 20px !important;
+      font-weight: 600 !important;
+      color: var(--text-secondary) !important;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      position: relative;
+      vertical-align: middle;
+    }
+
+    .tt-day-today {
+      color: var(--accent-soft) !important;
+      background: rgba(94, 92, 230, 0.06) !important;
+    }
+
+    .tt-day-name {
+      font-size: 0.875rem;
+    }
+
+    .tt-today-dot {
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 4px;
+      animation: livePulse 2s infinite;
+    }
+
+    .tt-row-today td {
+      background: rgba(94, 92, 230, 0.02);
+    }
+
+    /* Cells */
+    .tt-cell {
+      padding: 8px !important;
+      vertical-align: top;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+      height: 80px;
+      transition: background var(--transition-fast);
+    }
+
+    .tt-free {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .tt-free-text {
+      color: var(--text-faint);
+      font-size: 0.75rem;
+    }
+
+    .tt-lunch {
+      text-align: center;
+      vertical-align: middle;
+      background: rgba(255, 159, 10, 0.03);
+    }
+
+    .tt-lunch-text {
+      font-size: 1.25rem;
+    }
+
+    /* Class cards inside cells */
+    .tt-class-card {
+      background: color-mix(in srgb, var(--slot-color) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--slot-color) 20%, transparent);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all var(--transition-fast);
+    }
+
+    .tt-class-card:hover {
+      background: color-mix(in srgb, var(--slot-color) 14%, transparent);
+      transform: scale(1.02);
+    }
+
+    .tt-class-code {
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slot-color);
+    }
+
+    .tt-class-name {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .tt-class-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.5625rem;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+
+    .tt-class-type {
+      padding: 1px 5px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.04);
+      font-weight: 500;
+    }
+
+    /* Today's Classes Section */
+    .tt-today-section {
+      margin-top: 8px;
+    }
+
+    .tt-today-section h3 {
+      margin-bottom: 16px;
+    }
+
+    .tt-today-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .tt-today-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      transition: all var(--transition-fast);
+    }
+
+    .tt-today-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 680px) {
+      .tt-today-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</body>
+
+</html>

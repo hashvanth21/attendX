@@ -34,27 +34,53 @@
             </div>
             <nav class="sidebar-nav">
                 <div class="sidebar-section-label">Overview</div>
-                <a href="index.html" class="sidebar-link"><i
-                        data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
-                <a href="attendance.html" class="sidebar-link"><i
-                        data-lucide="calendar-check"></i><span>Attendance</span></a>
-                <a href="analytics.html" class="sidebar-link"><i
-                        data-lucide="bar-chart-3"></i><span>Analytics</span></a>
-                <a href="reports.html" class="sidebar-link"><i data-lucide="file-text"></i><span>Reports</span></a>
-                <div class="sidebar-section-label">Management</div>
-                <a href="faculty.html" class="sidebar-link active" aria-current="page"><i
-                        data-lucide="users"></i><span>Faculty Panel</span></a>
-                <a href="admin.html" class="sidebar-link"><i data-lucide="shield"></i><span>Admin Panel</span></a>
+                <a href="faculty.html" class="sidebar-link active" aria-current="page">
+                    <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+                </a>
+                <a href="analytics.html" class="sidebar-link">
+                    <i data-lucide="bar-chart-3"></i><span>Analytics</span>
+                </a>
+                <a href="reports.html" class="sidebar-link">
+                    <i data-lucide="file-text"></i><span>Reports</span>
+                </a>
+
+                <div class="sidebar-section-label">Attendance</div>
+                <a href="attendance.html" class="sidebar-link">
+                    <i data-lucide="calendar-check"></i><span>Mark Attendance</span>
+                </a>
+                <a href="#" class="sidebar-link" id="nav-sessions">
+                    <i data-lucide="radio"></i><span>Live Sessions</span>
+                    <span class="sidebar-link-badge" style="background:var(--success);color:#000;">1</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="history"></i><span>Past Sessions</span>
+                </a>
+
+                <div class="sidebar-section-label">My Classes</div>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="users"></i><span>Student List</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="award"></i><span>Grades Entry</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="calendar"></i><span>My Schedule</span>
+                </a>
+
                 <div class="sidebar-section-label">Other</div>
-                <a href="notifications.html" class="sidebar-link"><i
-                        data-lucide="bell"></i><span>Notifications</span><span class="sidebar-link-badge">3</span></a>
-                <a href="settings.html" class="sidebar-link"><i data-lucide="settings"></i><span>Settings</span></a>
+                <a href="notifications.html" class="sidebar-link">
+                    <i data-lucide="bell"></i><span>Notifications</span>
+                    <span class="sidebar-link-badge">3</span>
+                </a>
+                <a href="settings.html" class="sidebar-link">
+                    <i data-lucide="settings"></i><span>Settings</span>
+                </a>
             </nav>
             <div class="sidebar-footer">
                 <div class="sidebar-user">
-                    <div class="sidebar-avatar" style="background:linear-gradient(135deg,#30D158,#10B981)">PS</div>
+                    <div class="sidebar-avatar" style="background:linear-gradient(135deg,#30D158,#10B981)" id="facultyAvatarInitials">PS</div>
                     <div class="sidebar-user-info">
-                        <span class="sidebar-user-name">Dr. Priya Sharma</span>
+                        <span class="sidebar-user-name" id="facultyUserName">Dr. Priya Sharma</span>
                         <span class="sidebar-user-role">Faculty — CS Dept</span>
                     </div>
                     <button class="btn-icon" onclick="logout()" title="Logout"
@@ -90,41 +116,66 @@
                 <!-- Header -->
                 <div class="page-header anim-up">
                     <div class="page-header-left">
-                        <h1>Faculty Attendance Panel</h1>
-                        <p>CS201 — Data Structures & Algorithms • Section A</p>
+                        <h1 id="facultyPageTitle">Faculty Dashboard</h1>
+                        <p id="facultyPageSubtitle">CS201 — Data Structures & Algorithms · Section A</p>
                     </div>
                     <div class="flex gap-8 items-center">
-                        <div class="session-timer">
+                        <!-- Freeze Countdown -->
+                        <div class="session-timer" id="freezeCountdown" style="display:none;">
+                            <i data-lucide="lock" style="width:16px;height:16px;color:var(--danger)"></i>
+                            <span class="session-timer-display" id="freezeTimerDisplay">05:00:00</span>
+                            <span class="session-timer-label">until freeze</span>
+                        </div>
+                        <!-- Session Timer -->
+                        <div class="session-timer" id="sessionTimerWidget">
                             <i data-lucide="timer" style="width:16px;height:16px;color:var(--accent-soft)"></i>
                             <span class="session-timer-display" id="sessionTimerDisplay">00:00</span>
                             <span class="session-timer-label">Session</span>
                         </div>
-                        <button class="btn btn-primary btn-sm" onclick="submitAttendance()">
+                        <button class="btn btn-primary btn-sm" id="startStopSessionBtn" onclick="submitAttendance()">
                             <i data-lucide="check-circle" style="width:14px;height:14px"></i>
                             Submit Attendance
                         </button>
                     </div>
                 </div>
 
-                <!-- Stats -->
-                <div class="stats-row" id="facultyStats"></div>
+                <!-- Teacher Stats Row -->
+                <div class="grid-cols-4 mb-28 anim-up d1" id="facultyStats"></div>
+
+                <!-- Session Control Banner -->
+                <div class="glass-card anim-up d2 mb-28" id="sessionBanner"
+                    style="background:linear-gradient(135deg, rgba(94,92,230,0.12), rgba(48,209,88,0.08)); border-color:var(--accent-border); display:flex; align-items:center; gap:16px; padding:16px 24px;">
+                    <div style="width:10px;height:10px;border-radius:50%;background:var(--success);animation:livePulse 2s infinite; flex-shrink:0;"></div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600;">Active Session: CS201 — Data Structures</div>
+                        <div style="font-size:0.8125rem;color:var(--text-secondary);">Room L-104 · Hour 2 · Started 10:05 AM · Freezes in 4h 55m</div>
+                    </div>
+                    <span class="badge badge-success">Live</span>
+                    <button class="btn btn-ghost btn-sm">
+                        <i data-lucide="x" style="width:14px;height:14px"></i> End Session
+                    </button>
+                </div>
 
                 <!-- Main Grid -->
                 <div class="grid-dashboard">
-                    <!-- LEFT: Student List -->
+                    <!-- LEFT: Student Attendance List -->
                     <div>
                         <div class="glass-card anim-up d2">
-                            <div class="flex items-center justify-between mb-16">
-                                <h3>Student List</h3>
+                            <div class="flex-between mb-16">
+                                <h3>Student Attendance</h3>
                                 <div class="flex gap-8">
                                     <button class="btn btn-ghost btn-sm" onclick="markAll(true)">
-                                        <i data-lucide="check-check" style="width:14px;height:14px"></i> Mark All
-                                        Present
+                                        <i data-lucide="check-check" style="width:14px;height:14px"></i> All Present
                                     </button>
                                     <button class="btn btn-ghost btn-sm" onclick="markAll(false)">
-                                        <i data-lucide="x" style="width:14px;height:14px"></i> Mark All Absent
+                                        <i data-lucide="x" style="width:14px;height:14px"></i> All Absent
                                     </button>
                                 </div>
+                            </div>
+                            <!-- Search Filter -->
+                            <div class="mb-16">
+                                <input type="text" class="input" placeholder="Search student name or roll no..."
+                                    id="studentSearchInput" oninput="filterStudentList(this.value)"/>
                             </div>
                             <div class="faculty-student-list" id="facultyStudentList"></div>
                         </div>
@@ -132,13 +183,30 @@
 
                     <!-- RIGHT: Analytics & Quick Actions -->
                     <div class="flex flex-col gap-24">
-                        <div class="glass-card anim-right d2">
-                            <h3 class="mb-16">Attendance Breakdown</h3>
-                            <div class="chart-container" style="height:260px">
+                        <!-- Attendance Breakdown Chart -->
+                        <div class="chart-card anim-right d2">
+                            <div class="chart-card-header">
+                                <h3 class="chart-card-title">Session Breakdown</h3>
+                                <span class="badge badge-accent">Today</span>
+                            </div>
+                            <div style="flex:1; min-height:200px;">
                                 <canvas id="facultyChart"></canvas>
                             </div>
                         </div>
 
+                        <!-- At-Risk Students -->
+                        <div class="glass-card anim-right d3">
+                            <div class="flex-between mb-16">
+                                <h3>At-Risk Students</h3>
+                                <span class="badge badge-danger" id="atRiskCount">0</span>
+                            </div>
+                            <div id="atRiskList"
+                                style="font-size:0.8125rem;color:var(--text-secondary);">
+                                No at-risk students.
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
                         <div class="glass-card anim-right d4">
                             <h3 class="mb-16">Quick Actions</h3>
                             <div class="flex flex-col gap-8">
@@ -149,10 +217,10 @@
                                     <i data-lucide="download" style="width:16px;height:16px"></i> Export Attendance
                                 </button>
                                 <button class="btn btn-ghost w-full" style="justify-content:flex-start">
-                                    <i data-lucide="history" style="width:16px;height:16px"></i> View Past Sessions
+                                    <i data-lucide="mail" style="width:16px;height:16px"></i> Notify Absentees
                                 </button>
                                 <button class="btn btn-ghost w-full" style="justify-content:flex-start">
-                                    <i data-lucide="mail" style="width:16px;height:16px"></i> Notify Absentees
+                                    <i data-lucide="send" style="width:16px;height:16px"></i> Send Announcement
                                 </button>
                             </div>
                         </div>
@@ -163,11 +231,11 @@
 
         <!-- Mobile Nav -->
         <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
-            <a href="index.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
-            <a href="#" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
-            <a href="#" class="mobile-nav-item"><i data-lucide="clock"></i><span>Schedule</span></a>
-            <a href="faculty.html" class="mobile-nav-item active"><i data-lucide="users"></i><span>Faculty</span></a>
-            <a href="admin.html" class="mobile-nav-item"><i data-lucide="shield"></i><span>Admin</span></a>
+            <a href="faculty.html" class="mobile-nav-item active"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+            <a href="attendance.html" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
+            <a href="timetable.html" class="mobile-nav-item"><i data-lucide="clock"></i><span>Schedule</span></a>
+            <a href="notifications.html" class="mobile-nav-item"><i data-lucide="bell"></i><span>Notices</span></a>
+            <a href="settings.html" class="mobile-nav-item"><i data-lucide="settings"></i><span>Settings</span></a>
         </nav>
     </div>
 
@@ -178,6 +246,7 @@
     <script src="js/firebase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="js/mockData.js"></script>
+    <script src="js/dataService.js"></script>
     <script src="js/app.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/api.js"></script>
@@ -192,7 +261,7 @@
         async function loadStudentsForFaculty() {
             try {
                 // In a real app, we'd filter by section/dept assigned to faculty
-                const students = await window.studentApi.getAll();
+                const students = await window.studentApi.list();
                 // Map API students to MOCK_DATA structure for compatibility with existing render functions
                 MOCK_DATA.facultyStudents = students.map(s => ({
                     id: s.id,

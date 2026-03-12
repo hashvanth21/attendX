@@ -33,27 +33,48 @@
             </div>
             <nav class="sidebar-nav">
                 <div class="sidebar-section-label">Overview</div>
-                <a href="index.html" class="sidebar-link"><i
-                        data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
-                <a href="attendance.html" class="sidebar-link"><i
-                        data-lucide="calendar-check"></i><span>Attendance</span></a>
-                <a href="analytics.html" class="sidebar-link"><i
-                        data-lucide="bar-chart-3"></i><span>Analytics</span></a>
-                <div class="sidebar-section-label">Management</div>
-                <a href="faculty.html" class="sidebar-link"><i data-lucide="users"></i><span>Faculty Panel</span></a>
-                <a href="admin.html" class="sidebar-link active" aria-current="page"><i
-                        data-lucide="shield"></i><span>Admin Panel</span></a>
-                <div class="sidebar-section-label">Configuration</div>
-                <a href="settings.html" class="sidebar-link"><i data-lucide="sliders-horizontal"></i><span>Attendance
-                        Policy</span></a>
-                <a href="reports.html" class="sidebar-link"><i data-lucide="file-text"></i><span>Reports</span></a>
-                <a href="settings.html" class="sidebar-link"><i data-lucide="settings"></i><span>Settings</span></a>
+                <a href="admin.html" class="sidebar-link active" aria-current="page">
+                    <i data-lucide="layout-dashboard"></i><span>Overview</span>
+                </a>
+                <a href="analytics.html" class="sidebar-link">
+                    <i data-lucide="line-chart"></i><span>System Analytics</span>
+                </a>
+
+                <div class="sidebar-section-label">User Management</div>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="users"></i><span>Students</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="briefcase"></i><span>Faculty</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="user-plus"></i><span>Registrations</span>
+                </a>
+
+                <div class="sidebar-section-label">Data & Policy</div>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="book-open"></i><span>Course Catalog</span>
+                </a>
+                <a href="settings.html" class="sidebar-link">
+                    <i data-lucide="sliders-horizontal"></i><span>Attendance Policy</span>
+                </a>
+                <a href="reports.html" class="sidebar-link">
+                    <i data-lucide="database"></i><span>System Logs</span>
+                </a>
+
+                <div class="sidebar-section-label">Other</div>
+                <a href="notifications.html" class="sidebar-link">
+                    <i data-lucide="bell"></i><span>Notifications</span>
+                </a>
+                <a href="settings.html" class="sidebar-link">
+                    <i data-lucide="settings"></i><span>Settings</span>
+                </a>
             </nav>
             <div class="sidebar-footer">
                 <div class="sidebar-user">
-                    <div class="sidebar-avatar" style="background:linear-gradient(135deg,#FF453A,#DC2626)">AD</div>
+                    <div class="sidebar-avatar" style="background:linear-gradient(135deg,#FF453A,#DC2626)" id="adminAvatarInitials">AD</div>
                     <div class="sidebar-user-info">
-                        <span class="sidebar-user-name">Admin User</span>
+                        <span class="sidebar-user-name" id="adminUserName">System Admin</span>
                         <span class="sidebar-user-role">Super Admin</span>
                     </div>
                     <button class="btn-icon" onclick="logout()" title="Logout"
@@ -91,35 +112,42 @@
                 <!-- Header -->
                 <div class="page-header anim-up">
                     <div class="page-header-left">
-                        <h1>Admin Dashboard</h1>
-                        <p>System overview and management tools</p>
+                        <h1>Admin Command Center</h1>
+                        <p>System monitoring, user management, and global policies</p>
                     </div>
-                    <div class="flex gap-8">
-                        <button class="btn btn-ghost btn-sm">
-                            <i data-lucide="download" style="width:14px;height:14px"></i> Export Data
+                    <div class="flex gap-12">
+                        <button class="btn btn-ghost">
+                            <i data-lucide="shield-alert" style="width:16px;height:16px;margin-right:8px;"></i>
+                            Freeze Override
                         </button>
-                        <button class="btn btn-primary btn-sm">
-                            <i data-lucide="plus" style="width:14px;height:14px"></i> Add User
+                        <button class="btn btn-primary" onclick="showAddStudentModal()">
+                            <i data-lucide="plus" style="width:16px;height:16px;margin-right:8px;"></i>
+                            Add User
                         </button>
                     </div>
                 </div>
 
-                <!-- Stats -->
-                <div class="stats-row" id="adminStats"></div>
+                <!-- System Stats Row -->
+                <div class="grid-cols-4 mb-28 anim-up d1" id="adminStats"></div>
 
-                <!-- Users Table + Chart -->
-                <div class="grid-dashboard" style="margin-bottom:28px;">
+                <!-- Main Grid -->
+                <div class="grid-dashboard">
+                    <!-- LEFT: User Management -->
                     <div>
                         <div class="glass-card anim-up d2">
-                            <div class="flex items-center justify-between mb-16">
-                                <h3>Student Management</h3>
+                            <div class="flex-between mb-16">
+                                <h3>User Directory</h3>
                                 <div class="flex gap-8">
-                                    <button class="btn btn-primary btn-sm" onclick="showAddStudentModal()">
-                                        <i data-lucide="plus" style="width:14px;height:14px"></i> Add Student
+                                    <div class="search-bar" style="max-width:200px; height:36px;">
+                                        <i data-lucide="search" style="width:14px; height:14px;"></i>
+                                        <input type="text" placeholder="Search..." style="font-size:0.75rem;">
+                                    </div>
+                                    <button class="btn btn-ghost btn-sm">
+                                        <i data-lucide="filter" style="width:14px;height:14px"></i>
                                     </button>
                                 </div>
                             </div>
-                            <div id="adminStudentsTable">
+                            <div id="adminStudentsTable" style="margin-top:8px;">
                                 <div class="flex items-center justify-center p-32">
                                     <div class="spinner"></div>
                                 </div>
@@ -127,70 +155,109 @@
                         </div>
                     </div>
 
+                    <!-- RIGHT: System Insight & Settings -->
                     <div class="flex flex-col gap-24">
-                        <div class="glass-card anim-right d2">
-                            <h3 class="mb-16">Course Attendance Overview</h3>
-                            <div class="chart-container" style="height:280px">
+                        <!-- System Load Chart -->
+                        <div class="chart-card anim-right d2">
+                            <div class="chart-card-header">
+                                <h3 class="chart-card-title">Attendance Trends</h3>
+                                <span class="badge badge-accent">7 Days</span>
+                            </div>
+                            <div style="flex:1; min-height:240px;">
                                 <canvas id="adminChart"></canvas>
                             </div>
                         </div>
-                        <div class="glass-card anim-right d4">
-                            <h3 class="mb-16">Attendance Policy</h3>
-                            <div class="flex flex-col gap-12">
-                                <div class="flex items-center justify-between"
-                                    style="padding:10px 0;border-bottom:1px solid var(--border)">
+
+                        <!-- Global Policy Quick Toggle -->
+                        <div class="glass-card anim-right d3">
+                            <h3 class="mb-16">System Policies</h3>
+                            <div class="flex flex-col gap-16">
+                                <div class="flex-between">
                                     <div>
-                                        <div style="font-size:0.8125rem;font-weight:500;color:var(--text-primary)">
-                                            Minimum Attendance</div>
-                                        <div class="caption">Required for exam eligibility</div>
+                                        <div style="font-size:0.875rem; font-weight:500;">Freeze Threshold</div>
+                                        <div style="font-size:0.75rem; color:var(--text-secondary);">Current: 5 Hours</div>
                                     </div>
-                                    <span class="badge badge-warning"
-                                        style="font-size:0.875rem;font-weight:700">75%</span>
+                                    <button class="btn btn-ghost btn-sm">Edit</button>
                                 </div>
-                                <div class="flex items-center justify-between"
-                                    style="padding:10px 0;border-bottom:1px solid var(--border)">
+                                <div class="flex-between" style="padding-top:12px; border-top:1px solid var(--border);">
                                     <div>
-                                        <div style="font-size:0.8125rem;font-weight:500;color:var(--text-primary)">
-                                            Warning Threshold</div>
-                                        <div class="caption">Alert sent to students</div>
+                                        <div style="font-size:0.875rem; font-weight:500;">Minimum Attendance</div>
+                                        <div style="font-size:0.75rem; color:var(--text-secondary);">Current: 75%</div>
                                     </div>
-                                    <span class="badge badge-danger"
-                                        style="font-size:0.875rem;font-weight:700">80%</span>
+                                    <span class="badge badge-warning">Active</span>
                                 </div>
-                                <div class="flex items-center justify-between" style="padding:10px 0">
+                                <div class="flex-between" style="padding-top:12px; border-top:1px solid var(--border);">
                                     <div>
-                                        <div style="font-size:0.8125rem;font-weight:500;color:var(--text-primary)">
-                                            Auto-Notify Parents</div>
-                                        <div class="caption">When below minimum</div>
+                                        <div style="font-size:0.875rem; font-weight:500;">Auto-Notify (Absence)</div>
+                                        <div style="font-size:0.75rem; color:var(--text-secondary);">SMS & Email</div>
                                     </div>
-                                    <button class="toggle-switch active"
-                                        aria-label="Toggle parent notification"></button>
+                                    <button class="toggle-switch active"></button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Courses Table -->
-                <div class="glass-card anim-up d5" style="margin-bottom:28px;">
-                    <div class="flex items-center justify-between mb-16">
-                        <h3>Course Management</h3>
-                        <button class="btn btn-primary btn-sm">
-                            <i data-lucide="plus" style="width:14px;height:14px"></i> Add Course
-                        </button>
+                <!-- Course Management Section (Delayed) -->
+                <div class="glass-card anim-up d4 mt-28">
+                    <div class="flex-between mb-16">
+                        <h3>Active Courses</h3>
+                        <button class="btn btn-ghost btn-sm">Manage All Courses</button>
                     </div>
                     <div id="adminCoursesTable"></div>
                 </div>
+
+                <!-- Bulk Import Section -->
+                <div class="glass-card anim-up d5 mt-28" id="bulkImportSection">
+                    <div class="flex-between mb-16">
+                        <div>
+                            <h3>Bulk Import Users</h3>
+                            <p style="font-size:.8125rem;color:var(--text-muted);margin-top:4px;">Upload a CSV file to create multiple user accounts at once</p>
+                        </div>
+                        <a href="#" class="btn btn-ghost btn-sm" id="downloadTemplateBtn" style="text-decoration:none;">
+                            <i data-lucide="download" style="width:14px;height:14px;margin-right:6px;"></i>
+                            Download Template
+                        </a>
+                    </div>
+
+                    <!-- Dropzone -->
+                    <div class="dropzone" id="csvDropzone">
+                        <input type="file" id="csvFileInput" accept=".csv" style="display:none;">
+                        <div class="dropzone-icon"><i data-lucide="upload-cloud"></i></div>
+                        <div class="dropzone-title">Drop your CSV file here</div>
+                        <div class="dropzone-sub">or click to browse &bull; Supported: .csv (max 5MB)</div>
+                    </div>
+
+                    <!-- File Preview (hidden by default) -->
+                    <div id="importPreviewArea" style="display:none;margin-top:20px;">
+                        <div class="flex-between mb-12">
+                            <div>
+                                <span style="font-size:.875rem;font-weight:600;color:var(--text-primary);" id="importFileName">users.csv</span>
+                                <span style="font-size:.75rem;color:var(--text-muted);margin-left:8px;" id="importRowCount">0 rows</span>
+                            </div>
+                            <div class="flex gap-8">
+                                <button class="btn btn-ghost btn-sm" id="clearImportBtn">
+                                    <i data-lucide="x" style="width:14px;height:14px;margin-right:4px;"></i>Clear
+                                </button>
+                                <button class="btn btn-accent btn-sm" id="executeImportBtn">
+                                    <i data-lucide="upload" style="width:14px;height:14px;margin-right:6px;"></i>Import Users
+                                </button>
+                            </div>
+                        </div>
+                        <div class="import-preview-table" id="importPreviewTable"></div>
+                    </div>
+                </div>
+
             </main>
         </div>
 
         <!-- Mobile Nav -->
         <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
-            <a href="index.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
-            <a href="#" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
-            <a href="#" class="mobile-nav-item"><i data-lucide="clock"></i><span>Schedule</span></a>
-            <a href="faculty.html" class="mobile-nav-item"><i data-lucide="users"></i><span>Faculty</span></a>
-            <a href="admin.html" class="mobile-nav-item active"><i data-lucide="shield"></i><span>Admin</span></a>
+            <a href="admin.html" class="mobile-nav-item active"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+            <a href="notifications.html" class="mobile-nav-item"><i data-lucide="bell"></i><span>Notices</span></a>
+            <a href="analytics.html" class="mobile-nav-item"><i data-lucide="line-chart"></i><span>Analytics</span></a>
+            <a href="reports.html" class="mobile-nav-item"><i data-lucide="database"></i><span>Logs</span></a>
+            <a href="settings.html" class="mobile-nav-item"><i data-lucide="settings"></i><span>Settings</span></a>
         </nav>
     </div>
 
@@ -251,6 +318,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <script src="js/mockData.js"></script>
+    <script src="js/dataService.js"></script>
     <script src="js/app.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/api.js"></script>
@@ -267,7 +335,7 @@
             if (!tableBody) return;
 
             try {
-                const students = await window.studentApi.getAll();
+                const students = await window.studentApi.list();
                 renderStudentTable(students);
             } catch (error) {
                 console.error('Failed to load students:', error);

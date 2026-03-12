@@ -3,9 +3,11 @@
 
 # Firebase service account key (sensitive)
 backend/service-account.json
+backend/firebase-adminsdk.json
+backend/.env
 
 # Python
-__pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
 *.so
@@ -13,6 +15,14 @@ __pycache__/
 dist/
 build/
 *.egg
+venv/
+backend/venv/
+.venv/
+
+# Databases
+*.db
+*.sqlite
+backend/test.db
 
 # Node
 node_modules/
@@ -24,3 +34,4 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+.qodo/

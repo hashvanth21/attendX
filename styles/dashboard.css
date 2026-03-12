@@ -448,8 +448,9 @@
 /* ===== CHART CONTAINER ===== */
 .chart-container {
     width: 100%;
-    height: 220px;
+    min-height: 260px;
     position: relative;
+    overflow: hidden;
 }
 
 /* ===== CHART RANGE TOGGLE ===== */
@@ -605,7 +606,7 @@
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .stats-row {
         grid-template-columns: 1fr;
     }
@@ -617,5 +618,10 @@
     .page-header {
         flex-direction: column;
         gap: 16px;
+        align-items: flex-start;
+    }
+
+    .grid-cols-4 {
+        grid-template-columns: 1fr;
     }
 }
