@@ -112,117 +112,143 @@ const initAuth = () => {
 
   const auth = firebase.auth();
 
+  // --- Handle Redirect Result ---
+  auth.getRedirectResult().then((result) => {
+    if (result.user) {
+      console.log("Logged in via redirect:", result.user.email);
+      safeToast("Login successful", "success");
+    }
+  }).catch((error) => {
+    console.error("Redirect login error:", error);
+    const msg = getFriendlyError(error.code);
+    safeToast(msg, "danger");
+  });
+
   // --- State Observer ---
   auth.onAuthStateChanged(async (user) => {
+    const isLocal = sessionStorage.getItem("isLocalSession") === "true";
     const currentPage = getCurrentPageName();
     const isLoginPage = currentPage === "login.html";
     const isRouterPage = currentPage === "index.html" || currentPage === "";
 
-    // Skip auth guard on the router page — it handles its own logic
     if (isRouterPage) return;
 
-    if (!user && !isLoginPage) {
-      // Not logged in → redirect to login (with loop guard)
-      const lastRedirect = parseInt(sessionStorage.getItem('_lastAuthRedirect') || '0', 10);
-      if (Date.now() - lastRedirect < 3000) {
-        console.warn('[Auth] Redirect loop detected. Staying on current page.');
+    // 1. Prioritize Local Session Bypass
+    if (isLocal) {
+      const role = sessionStorage.getItem("userRole");
+      const name = sessionStorage.getItem("userName");
+      const email = sessionStorage.getItem("userEmail");
+      console.log(`[LocalAuth] Active session: ${role} (${name})`);
+      
+      if (isLoginPage) {
+        window.location.href = ROLE_PAGES[role] || "student.html";
         return;
       }
-      sessionStorage.setItem('_lastAuthRedirect', String(Date.now()));
-      window.location.href = "login.html";
-      return;
+      updateUIForUser({ displayName: name, email: email, photoURL: null }, role);
+      return; // Stop here for local sessions
     }
 
+    // 2. Fallback to Firebase Auth
     if (user) {
-      console.log("Logged in as:", user.email);
-
-      // Get role from token claims (use cached to avoid rate limiting and loops)
+      console.log("Firebase user detected:", user.email);
       const tokenResult = await user.getIdTokenResult();
       let role = tokenResult.claims.role || null;
 
-      // If no role in claims, call backend to sync/create user doc
       if (!role) {
         const intendedRole = sessionStorage.getItem('intendedRole') || 'student';
         try {
-          const idToken = await user.getIdToken();
           const response = await fetch(`${getApiBaseUrl()}/auth/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token: idToken }),
+            body: JSON.stringify({ token: await user.getIdToken() }),
           });
-
           if (response.ok) {
             const data = await response.json();
             role = data.role || intendedRole;
-
-            // Force refresh token to pick up new custom claims
-            await user.getIdToken(true);
           } else {
-            console.warn("Backend auth failed:", response.status, "— using intended role:", intendedRole);
             role = intendedRole;
           }
         } catch (err) {
-          console.warn(
-            "Backend login sync failed, using intended role:",
-            intendedRole,
-            err,
-          );
           role = intendedRole;
         }
       }
 
-      // Store role for client-side checks
       sessionStorage.setItem("userRole", role);
-      sessionStorage.setItem(
-        "userName",
-        user.displayName || user.email.split("@")[0],
-      );
+      sessionStorage.setItem("userName", user.displayName || user.email.split("@")[0]);
       sessionStorage.setItem("userEmail", user.email);
       sessionStorage.setItem("userUid", user.uid);
 
-      // If on login page, redirect to correct dashboard
       if (isLoginPage) {
-        const intendedRole = sessionStorage.getItem("intendedRole");
-        if (intendedRole && intendedRole !== role) {
-          safeToast(`Your account is registered as a ${role.charAt(0).toUpperCase() + role.slice(1)}. Redirecting...`, "success");
-          
-          setTimeout(() => {
-            window.location.href = ROLE_PAGES[role] || "student.html";
-          }, 2000);
-          return;
-        }
-
-        const landingPage = ROLE_PAGES[role] || "student.html";
-        window.location.href = landingPage;
-        return;
-      }
-
-      // Check if current page is allowed for this role
-      const allowedPages = ROLE_ACCESS[role] || ROLE_ACCESS.student;
-      if (!allowedPages.includes(currentPage)) {
-        console.warn(
-          `Role '${role}' cannot access '${currentPage}'. Redirecting.`,
-        );
         window.location.href = ROLE_PAGES[role] || "student.html";
         return;
       }
-
-      // Update UI elements
       updateUIForUser(user, role);
+    } else if (!isLoginPage) {
+      // 3. Unauthorized Access Protection
+      const lastRedirect = parseInt(sessionStorage.getItem('_lastAuthRedirect') || '0', 10);
+      if (Date.now() - lastRedirect < 3000) return;
+      sessionStorage.setItem('_lastAuthRedirect', String(Date.now()));
+      window.location.href = "login.html";
     }
   });
 
   // --- Core Methods ---
 
   window.loginEmail = async (email, password, selectedRole = "student") => {
+    const cleanEmail = String(email || "").trim();
+    const cleanPass = String(password || "").trim();
+    const cleanRole = String(selectedRole || "student").toLowerCase();
+
+    console.log(`[Login] Attempting ${cleanRole} login for: ${cleanEmail}`);
+
+    // --- Local Auth Bypass for Admin/Teacher ---
+    const localAccounts = {
+      admin: { ids: ["admin1-id", "admin", "admin1"], pass: "admin@123", name: "System Admin" },
+      teacher: { ids: ["teacher1-id", "teacher", "teacher1"], pass: "teacher@123", name: "Faculty Member" }
+    };
+
+    if (cleanRole !== 'student') {
+      const acc = localAccounts[cleanRole];
+      if (acc) {
+        const idMatches = acc.ids.includes(cleanEmail.toLowerCase());
+        const passMatches = cleanPass === acc.pass;
+
+        console.log(`[LocalAuth Debug] Role: ${cleanRole}`);
+        console.log(`[LocalAuth Debug] ID Match: ${idMatches} (Input: "${cleanEmail}", Expected one of: ${acc.ids.join(", ")})`);
+        console.log(`[LocalAuth Debug] Pass Match: ${passMatches} (Input Length: ${cleanPass.length})`);
+
+        if (idMatches && passMatches) {
+          console.log(`[LocalAuth] SUCCESS — Bypassing Firebase for ${cleanRole}`);
+          
+          sessionStorage.setItem("userRole", cleanRole);
+          sessionStorage.setItem("userName", acc.name);
+          sessionStorage.setItem("userEmail", cleanEmail.includes('@') ? cleanEmail : `${cleanEmail}@local.test`);
+          sessionStorage.setItem("userUid", `local-${cleanRole}-1`);
+          sessionStorage.setItem("isLocalSession", "true");
+
+          safeToast(`Logged in as ${cleanRole} (Local)`, "success");
+          
+          const landingPage = ROLE_PAGES[cleanRole] || "student.html";
+          setTimeout(() => {
+            window.location.href = landingPage;
+          }, 800);
+          return { user: { email: cleanEmail, uid: `local-${cleanRole}-1` } };
+        } else {
+          console.warn(`[LocalAuth] Credential mismatch for ${cleanRole}.`);
+          const error = new Error("Invalid ID or Password for this role. Remember to select the correct tab (Admin/Teacher).");
+          error.code = "auth/invalid-credential"; 
+          throw error;
+        }
+      }
+    }
+
     try {
-      sessionStorage.setItem("intendedRole", selectedRole);
-      const cred = await auth.signInWithEmailAndPassword(email, password);
-      // onAuthStateChanged will handle the redirect
+      sessionStorage.setItem("intendedRole", cleanRole);
+      const cred = await auth.signInWithEmailAndPassword(cleanEmail, cleanPass);
       safeToast("Login successful", "success");
       return cred;
     } catch (error) {
-      console.error("Login error:", error);
+      console.error("Firebase Login error:", error);
       const msg = getFriendlyError(error.code);
       showToast(msg, "danger");
       throw error;
@@ -230,23 +256,15 @@ const initAuth = () => {
   };
 
   window.loginGoogle = async (selectedRole = "student") => {
+    if (selectedRole === 'admin' || selectedRole === 'teacher') {
+      safeToast("Google login is disabled for Admin/Teacher roles. Use local ID.", "warning");
+      return;
+    }
     try {
       sessionStorage.setItem("intendedRole", selectedRole);
       const provider = new firebase.auth.GoogleAuthProvider();
-      try {
-        await auth.signInWithPopup(provider);
-        safeToast("Google login successful", "success");
-      } catch (popupError) {
-        if (
-          popupError.code ===
-            "auth/operation-not-supported-in-this-environment" ||
-          popupError.code === "auth/popup-blocked"
-        ) {
-          await auth.signInWithRedirect(provider);
-        } else {
-          throw popupError;
-        }
-      }
+      // Use redirect instead of popup to avoid Cross-Origin-Opener-Policy (COOP) issues on localhost
+      await auth.signInWithRedirect(provider);
     } catch (error) {
       console.error("Google login error:", error);
       const msg = getFriendlyError(error.code);
@@ -284,14 +302,24 @@ function getCurrentPageName() {
 }
 
 function getApiBaseUrl() {
-  return window.location.hostname === "localhost" ||
+  const isLocal = window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1" ||
-    window.location.hostname === "0.0.0.0"
+    window.location.hostname === "0.0.0.0" ||
+    window.location.protocol === "file:";
+  
+  return isLocal
     ? "http://localhost:8000"
     : "https://your-render-url.onrender.com";
 }
 
 function updateUIForUser(user, role) {
+  // Check protocol and warn if file:
+  if (window.location.protocol === "file:") {
+    console.warn("Running from file system. Some features like Auth may not work correctly.");
+    setTimeout(() => {
+      safeToast("Notice: You are running from the file system. Use http://localhost:5174 for full functionality.", "danger");
+    }, 1500);
+  }
   // Update name displays
   const userNames = document.querySelectorAll(
     ".sidebar-user-name, .navbar-user-name",

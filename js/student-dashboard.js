@@ -108,29 +108,35 @@ function renderSubjectCards(subjects) {
   if (!container) return;
 
   container.innerHTML = subjects
-    .map(
-      (s) => `
-    <div class="subject-card">
+    .map((s, idx) => {
+      // Stagger up to d8
+      const delayClass = `d${Math.min(idx + 1, 8)}`;
+      return `
+    <div class="subject-card anim-up ${delayClass}">
       <div class="subject-card__header">
         <span class="subject-card__name">${s.name}</span>
         <span class="subject-card__code">${s.code}</span>
       </div>
       <div class="subject-card__bar-track">
-        <div class="subject-card__bar-fill" style="width:0%;background:${s.color}" data-width="${s.attendance}%"></div>
+        <div class="subject-card__bar-fill" style="width:0; background:${s.color}" data-width="${s.attendance}%"></div>
       </div>
       <div class="subject-card__stats">
         <span class="subject-card__pct">${s.attendance}%</span>
         <span class="subject-card__detail">${s.present}/${s.total} classes</span>
       </div>
-    </div>`
-    )
+    </div>`;
+    })
     .join("");
 
-  // Animate bars in
+  // Animate bars in with the widthFill animation class
   requestAnimationFrame(() => {
-    container.querySelectorAll(".subject-card__bar-fill").forEach((bar) => {
-      bar.style.width = bar.dataset.width;
-    });
+    // 50ms delay helps browsers compute the initial 0px width before animating to the target
+    setTimeout(() => {
+      container.querySelectorAll(".subject-card__bar-fill").forEach((bar) => {
+        bar.style.width = bar.dataset.width;
+        bar.classList.add("anim-width");
+      });
+    }, 50);
   });
 }
 
@@ -140,9 +146,10 @@ function renderSchedule(schedule) {
   if (!container) return;
 
   container.innerHTML = schedule
-    .map(
-      (s) => `
-    <div class="schedule-item ${s.active ? "schedule-item--active" : ""}">
+    .map((s, idx) => {
+      const delayClass = `d${Math.min(idx + 1, 8)}`;
+      return `
+    <div class="schedule-item ${s.active ? "schedule-item--active" : ""} anim-right ${delayClass}">
       <div class="schedule-item__time">
         <div class="schedule-item__time-text">${s.time}</div>
         <div class="schedule-item__time-sub">${s.period}</div>
@@ -163,7 +170,7 @@ function renderSchedule(schedule) {
       ${s.done ? '<span class="badge badge-success" style="align-self:center;">Done</span>' : ""}
       ${s.active ? '<span class="badge badge-accent" style="align-self:center;animation:livePulse 2s infinite;">Now</span>' : ""}
     </div>`
-    )
+    })
     .join("");
 }
 
@@ -180,15 +187,16 @@ function renderGrades(grades) {
   };
 
   tbody.innerHTML = grades
-    .map(
-      (g) => `
-    <tr>
+    .map((g, idx) => {
+      const delayClass = `d${Math.min(idx + 1, 8)}`;
+      return `
+    <tr class="anim-right ${delayClass}">
       <td style="color:var(--text-primary);font-weight:500">${g.subject}</td>
       <td>${g.type}</td>
       <td>${g.score}/${g.maxScore}</td>
       <td><span class="badge" style="background:${gradeColor(g.grade)}22;color:${gradeColor(g.grade)}">${g.grade}</span></td>
-    </tr>`
-    )
+    </tr>`;
+    })
     .join("");
 }
 
@@ -205,9 +213,10 @@ function renderAnnouncements(items) {
   };
 
   container.innerHTML = items
-    .map(
-      (a) => `
-    <div class="announcement-item">
+    .map((a, idx) => {
+      const delayClass = `d${Math.min(idx + 1, 8)}`;
+      return `
+    <div class="announcement-item anim-up ${delayClass}">
       <div class="announcement-item__icon" style="background:${a.color}18;color:${a.color}">
         <i data-lucide="${iconMap[a.type] || "info"}"></i>
       </div>
@@ -215,8 +224,8 @@ function renderAnnouncements(items) {
         <div class="announcement-item__title">${a.title}</div>
         <div class="announcement-item__time">${a.time}</div>
       </div>
-    </div>`
-    )
+    </div>`;
+    })
     .join("");
 
   lucide.createIcons();

@@ -537,12 +537,15 @@ function renderFacultyStats(students) {
     { icon: 'percent', label: 'Attendance %', value: pct + '%', iconClass: 'info' }
   ];
 
-  container.innerHTML = stats.map((s, i) => `
-    <div class="stat-card anim-up d${i + 1}">
+  container.innerHTML = stats.map((s, i) => {
+    const delayClass = `d${Math.min(i + 1, 8)}`;
+    return `
+    <div class="stat-card anim-up ${delayClass}">
       <div class="stat-card-icon ${s.iconClass}"><i data-lucide="${s.icon}"></i></div>
       <div class="stat-card-value">${s.value}</div>
       <div class="stat-card-label">${s.label}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   if (window.lucide) lucide.createIcons();
 }
@@ -551,8 +554,10 @@ function renderFacultyStudentList(students) {
   const container = document.getElementById('facultyStudentList');
   if (!container) return;
 
-  container.innerHTML = students.map((student, i) => `
-    <div class="student-attendance-row anim-up d${(i % 8) + 1}">
+  container.innerHTML = students.map((student, i) => {
+    const delayClass = `d${Math.min(i + 1, 8)}`;
+    return `
+    <div class="student-attendance-row anim-up ${delayClass}">
       <div class="student-info">
         <span class="student-roll">${student.roll}</span>
         <span class="student-name-text">${student.name}</span>
@@ -561,8 +566,8 @@ function renderFacultyStudentList(students) {
         aria-label="Toggle ${student.name}"
         onclick="toggleStudent(${i})">
       </button>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 // Global function
@@ -668,12 +673,15 @@ function renderAdminStats(data) {
     { icon: 'alert-circle', label: 'On Leave', value: users.filter(u => u.status === 'on-leave').length, iconClass: 'warning' }
   ];
 
-  container.innerHTML = stats.map((s, i) => `
-    <div class="stat-card anim-up d${i + 1}">
+  container.innerHTML = stats.map((s, i) => {
+    const delayClass = `d${Math.min(i + 1, 8)}`;
+    return `
+    <div class="stat-card anim-up ${delayClass}">
       <div class="stat-card-icon ${s.iconClass}"><i data-lucide="${s.icon}"></i></div>
       <div class="stat-card-value">${s.value}</div>
       <div class="stat-card-label">${s.label}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   if (window.lucide) lucide.createIcons();
 }
@@ -706,8 +714,10 @@ function renderAdminUsersTable(users) {
           </tr>
         </thead>
         <tbody>
-          ${users.map(u => `
-            <tr>
+          ${users.map((u, i) => {
+            const delayClass = `d${Math.min(i + 1, 8)}`;
+            return `
+            <tr class="anim-right ${delayClass}">
               <td>
                 <div class="user-cell">
                   <div class="user-avatar-sm" style="background:${u.color || '#5E5CE6'}">${(u.name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
@@ -725,7 +735,8 @@ function renderAdminUsersTable(users) {
                 </div>
               </td>
             </tr>
-          `).join('')}
+            `;
+          }).join('')}
         </tbody>
       </table>
     </div>`;
@@ -770,8 +781,10 @@ function renderAdminCoursesTable(courses) {
           </tr>
         </thead>
         <tbody>
-          ${courses.map(c => `
-            <tr>
+          ${courses.map((c, i) => {
+            const delayClass = `d${Math.min(i + 1, 8)}`;
+            return `
+            <tr class="anim-right ${delayClass}">
               <td><span style="font-weight:600;color:var(--accent-soft);font-size:0.75rem">${c.code}</span></td>
               <td style="color:var(--text-primary);font-weight:500">${c.name}</td>
               <td>${c.faculty}</td>
@@ -784,7 +797,8 @@ function renderAdminCoursesTable(courses) {
                 </div>
               </td>
             </tr>
-          `).join('')}
+            `;
+          }).join('')}
         </tbody>
       </table>
     </div>`;

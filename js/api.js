@@ -17,7 +17,8 @@ function _safeShowToast(msg, type) {
 const API_BASE_URL =
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1' ||
-    window.location.hostname === '0.0.0.0'
+    window.location.hostname === '0.0.0.0' ||
+    window.location.protocol === 'file:'
         ? 'http://localhost:8000'
         : 'https://your-render-url.onrender.com'; // Replace with production URL
 
@@ -50,6 +51,11 @@ const api = {
             const response = await fetch(url, { ...options, headers });
 
             if (response.status === 401) {
+                const isLocal = sessionStorage.getItem("isLocalSession") === "true";
+                if (isLocal) {
+                    console.warn('Unauthorized (Local Session) — suppressing redirect.');
+                    return null;
+                }
                 console.warn('Unauthorized — redirecting to login.');
                 sessionStorage.clear();
                 window.location.href = 'login.html';

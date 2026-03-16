@@ -231,14 +231,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    padding: 6px 14px;
-    border-radius: var(--radius-sm);
+    gap: 4px;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
     font-size: 0.625rem;
     font-weight: 500;
     color: var(--text-muted);
     text-decoration: none;
-    transition: all var(--transition-fast);
+    transition: all 0.4s var(--ease-spring);
     background: none;
     border: none;
     cursor: pointer;
@@ -246,13 +246,29 @@
 }
 
 .mobile-nav-item svg {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     stroke-width: 1.8;
+    transition: transform 0.4s var(--ease-spring);
+}
+
+.mobile-nav-item:hover {
+    color: var(--text-secondary);
+}
+
+.mobile-nav-item:hover svg {
+    transform: translateY(-2px);
 }
 
 .mobile-nav-item.active {
     color: var(--accent-soft);
+    font-weight: 600;
+}
+
+.mobile-nav-item.active svg {
+    transform: scale(1.15) translateY(-2px);
+    color: var(--accent-soft);
+    filter: drop-shadow(0 2px 8px rgba(94, 92, 230, 0.4));
 }
 
 @media (max-width: 1024px) {

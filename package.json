@@ -1,0 +1,25 @@
+{
+  "name": "attendx",
+  "version": "1.0.0",
+  "description": "",
+  "main": "sw.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hashvanth21/attendX.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/hashvanth21/attendX/issues"
+  },
+  "homepage": "https://github.com/hashvanth21/attendX#readme",
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

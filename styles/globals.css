@@ -172,40 +172,23 @@ p {
   padding: 1px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0) 60%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* Inner shine */
-.glass-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-lg);
-  padding: 1px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.07) 0%,
-    rgba(255, 255, 255, 0) 60%
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.02) 60%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   mask-composite: exclude;
   pointer-events: none;
 }
 
 .glass-card:hover {
   border-color: var(--border-hover);
-  transform: translateY(-2px) scale(1.005);
+  transform: translateY(-4px) scale(1.01);
   box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 
@@ -328,20 +311,20 @@ p {
 }
 
 .btn:active {
-  transform: scale(0.95);
-  transition: transform var(--transition-fast);
+  transform: scale(0.96);
+  transition: transform 0.2s var(--ease-spring);
 }
 
 .btn-primary {
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 2px 12px rgba(94, 92, 230, 0.35);
+  box-shadow: 0 4px 14px rgba(94, 92, 230, 0.35);
 }
 
 .btn-primary:hover {
   background: var(--accent-soft);
-  box-shadow: 0 4px 20px rgba(94, 92, 230, 0.45);
-  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(94, 92, 230, 0.5);
+  transform: translateY(-2px) scale(1.02);
 }
 
 .btn-ghost {
@@ -595,26 +578,30 @@ tr:hover td {
 
 /* Entry Animations */
 @keyframes fadeSlideUp {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(24px) scale(0.96);
   }
-
-  to {
+  60% {
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes fadeSlideRight {
-  from {
+  0% {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(24px) scale(0.96);
   }
-
-  to {
+  60% {
+    transform: translateX(-2px) scale(1.01);
+  }
+  100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -627,6 +614,15 @@ tr:hover td {
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes widthFill {
+  from {
+    width: 0;
+  }
+  to {
+    /* Target width handled by inline styles */
   }
 }
 
@@ -691,17 +687,21 @@ tr:hover td {
 /* Animation utility classes */
 .anim-up {
   opacity: 0;
-  animation: fadeSlideUp 0.6s var(--ease-apple) forwards;
+  animation: fadeSlideUp 0.5s var(--ease-spring) forwards;
 }
 
 .anim-right {
   opacity: 0;
-  animation: fadeSlideRight 0.5s var(--ease-apple) forwards;
+  animation: fadeSlideRight 0.5s var(--ease-spring) forwards;
 }
 
 .anim-scale {
   opacity: 0;
-  animation: scaleUp 0.5s var(--ease-spring) forwards;
+  animation: scaleUp 0.4s var(--ease-spring) forwards;
+}
+
+.anim-width {
+  animation: widthFill 1.2s var(--ease-apple) forwards;
 }
 
 /* Stagger delays */
@@ -848,19 +848,19 @@ tr:hover td {
 
 .grid-cols-2 {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
 }
 
 .grid-cols-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
 }
 
 .grid-cols-4 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
 }
 
