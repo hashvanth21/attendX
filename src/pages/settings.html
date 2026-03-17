@@ -14,11 +14,11 @@
         rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-    <link rel="stylesheet" href="styles/globals.css">
-    <link rel="stylesheet" href="styles/sidebar.css">
-    <link rel="stylesheet" href="styles/navbar.css">
-    <link rel="stylesheet" href="styles/dashboard.css">
-    <link rel="stylesheet" href="styles/pages.css">
+    <link rel="stylesheet" href="../styles/globals.css">
+    <link rel="stylesheet" href="../styles/sidebar.css">
+    <link rel="stylesheet" href="../styles/navbar.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+    <link rel="stylesheet" href="../styles/pages.css">
 </head>
 
 <body>
@@ -98,9 +98,8 @@
                 <!-- Page Header -->
                 <div class="page-header anim-up">
                     <div class="page-header-left">
-                        <h1>Settings</h1>
-                        <p>Configure attendance policy, notifications, and preferences</p>
-                    </div>
+                        <h1 class="page-title">Settings</h1>
+                        <p class="secondary-text">Configure attendance policy, notifications, and preferences</p></div>
                     <button class="btn btn-primary btn-sm" id="saveSettingsBtn">
                         <i data-lucide="save" style="width:14px;height:14px"></i> Save Changes
                     </button>
@@ -112,14 +111,14 @@
                     <div class="flex flex-col gap-24">
 
                         <!-- Profile -->
-                        <div class="glass-card anim-up d1">
+                        <div class="card anim-up d1">
                             <div class="settings-section-header">
                                 <div class="settings-section-icon"
                                     style="background:var(--accent-glow);color:var(--accent-soft);">
                                     <i data-lucide="user"></i>
                                 </div>
                                 <div>
-                                    <h3>Profile</h3>
+                                    <h3 class="section-title">Profile</h3>
                                     <div class="caption">Your account information</div>
                                 </div>
                             </div>
@@ -148,14 +147,14 @@
                         </div>
 
                         <!-- Appearance -->
-                        <div class="glass-card anim-up d2">
+                        <div class="card anim-up d2">
                             <div class="settings-section-header">
                                 <div class="settings-section-icon"
                                     style="background:rgba(191,90,242,0.12);color:#BF5AF2;">
                                     <i data-lucide="palette"></i>
                                 </div>
                                 <div>
-                                    <h3>Appearance</h3>
+                                    <h3 class="section-title">Appearance</h3>
                                     <div class="caption">Theme and display preferences</div>
                                 </div>
                             </div>
@@ -189,14 +188,14 @@
                         </div>
 
                         <!-- Notification Preferences -->
-                        <div class="glass-card anim-up d3">
+                        <div class="card anim-up d3">
                             <div class="settings-section-header">
                                 <div class="settings-section-icon"
                                     style="background:var(--warning-soft);color:var(--warning);">
                                     <i data-lucide="bell"></i>
                                 </div>
                                 <div>
-                                    <h3>Notifications</h3>
+                                    <h3 class="section-title">Notifications</h3>
                                     <div class="caption">Choose which alerts you receive</div>
                                 </div>
                             </div>
@@ -251,14 +250,14 @@
                     <div class="flex flex-col gap-24">
 
                         <!-- Attendance Policy -->
-                        <div class="glass-card anim-right d1">
+                        <div class="card anim-right d1">
                             <div class="settings-section-header">
                                 <div class="settings-section-icon"
                                     style="background:var(--danger-soft);color:var(--danger);">
                                     <i data-lucide="sliders-horizontal"></i>
                                 </div>
                                 <div>
-                                    <h3>Attendance Policy</h3>
+                                    <h3 class="section-title">Attendance Policy</h3>
                                     <div class="caption">Thresholds set by administration</div>
                                 </div>
                             </div>
@@ -313,14 +312,14 @@
                         </div>
 
                         <!-- Export Preferences -->
-                        <div class="glass-card anim-right d3">
+                        <div class="card anim-right d3">
                             <div class="settings-section-header">
                                 <div class="settings-section-icon"
                                     style="background:var(--success-soft);color:var(--success);">
                                     <i data-lucide="download"></i>
                                 </div>
                                 <div>
-                                    <h3>Export Preferences</h3>
+                                    <h3 class="section-title">Export Preferences</h3>
                                     <div class="caption">Default export settings</div>
                                 </div>
                             </div>
@@ -346,14 +345,14 @@
                         </div>
 
                         <!-- Danger Zone -->
-                        <div class="glass-card anim-right d5" style="border-color:rgba(255,69,58,0.2);">
+                        <div class="card anim-right d5" style="border-color:rgba(255,69,58,0.2);">
                             <div class="settings-section-header">
                                 <div class="settings-section-icon"
                                     style="background:var(--danger-soft);color:var(--danger);">
                                     <i data-lucide="alert-triangle"></i>
                                 </div>
                                 <div>
-                                    <h3>Danger Zone</h3>
+                                    <h3 class="section-title">Danger Zone</h3>
                                     <div class="caption">Irreversible actions</div>
                                 </div>
                             </div>
@@ -397,12 +396,12 @@
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js"></script>
-    <script src="js/mockData.js"></script>
-    <script src="js/dataService.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/pages.js"></script>
-    <script src="js/auth.js"></script>
+    <script src="../services/firebase-config.js"></script>
+    <script src="../js/mockData.js"></script>
+    <script src="../services/dataService.js"></script>
+    <script src="../js/core.js"></script>
+    <script src="../js/pages.js"></script>
+    <script src="../js/auth.js"></script>
 </body>
 
 </html>

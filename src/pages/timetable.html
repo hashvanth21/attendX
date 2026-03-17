@@ -12,12 +12,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-  <link rel="stylesheet" href="styles/globals.css">
-  <link rel="stylesheet" href="styles/sidebar.css">
-  <link rel="stylesheet" href="styles/navbar.css">
-  <link rel="stylesheet" href="styles/dashboard.css">
-  <link rel="stylesheet" href="styles/pages.css">
-  <link rel="stylesheet" href="styles/student.css">
+  <link rel="stylesheet" href="../styles/globals.css">
+  <link rel="stylesheet" href="../styles/sidebar.css">
+  <link rel="stylesheet" href="../styles/navbar.css">
+  <link rel="stylesheet" href="../styles/dashboard.css">
+  <link rel="stylesheet" href="../styles/pages.css">
+  <link rel="stylesheet" href="../styles/student.css">
 </head>
 
 <body>
@@ -104,9 +104,8 @@
         <!-- Page Header -->
         <div class="page-header anim-up">
           <div class="page-header-left">
-            <h1>Weekly Timetable</h1>
-            <p>Your class schedule for the current semester</p>
-          </div>
+            <h1 class="page-title">Weekly Timetable</h1>
+            <p class="secondary-text">Your class schedule for the current semester</p></div>
           <div class="flex gap-8">
             <span class="badge badge-accent" id="todayBadge"></span>
             <button class="btn btn-ghost btn-sm" id="downloadBtn">
@@ -140,7 +139,7 @@
 
         <!-- Today's Classes Summary -->
         <div class="tt-today-section anim-up d2">
-          <h3>Today's Classes</h3>
+          <h3 class="section-title">Today's Classes</h3>
           <div class="tt-today-cards" id="todayCards"></div>
         </div>
       </main>
@@ -160,7 +159,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
+  <script src="../services/firebase-config.js"></script>
   <script>
     // ── Timetable Data ──
     const TIMETABLE = {

@@ -1,0 +1,234 @@
+/* =========================================================
+   GLOBALS.CSS — Clean, Minimal, Dark iOS System
+   ========================================================= */
+
+:root {
+  /* Slate palette (Tailwind) */
+  --slate-50:  #f8fafc;
+  --slate-400: #94a3b8;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+
+  /* Indigo palette */
+  --indigo-500: #6366f1;
+  --indigo-600: #4f46e5;
+
+  /* Semantic */
+  --bg-primary: var(--slate-950);
+  --bg-card: var(--slate-900);
+  --bg-input: var(--slate-900);
+  
+  --border-card: var(--slate-800);
+  --border-input: var(--slate-700);
+  
+  --text-primary: #ffffff;
+  --text-secondary: var(--slate-400);
+
+  /* Status */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+
+  /* Layout */
+  --sidebar-width: 256px; /* w-64 */
+  --navbar-height: 64px;
+
+  /* Font */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== TYPOGRAPHY ===== */
+.page-title {
+  font-size: 1.5rem; /* text-2xl */
+  font-weight: 600; /* font-semibold */
+  color: var(--text-primary);
+}
+
+.section-title {
+  font-size: 1.125rem; /* text-lg */
+  font-weight: 500; /* font-medium */
+  color: var(--text-primary);
+}
+
+.card-title {
+  font-size: 0.875rem; /* text-sm */
+  color: var(--text-secondary);
+}
+
+.primary-data {
+  font-size: 1.5rem; /* text-2xl */
+  font-weight: 600; /* font-semibold */
+  color: var(--text-primary);
+}
+
+.secondary-text {
+  font-size: 0.875rem; /* text-sm */
+  color: var(--text-secondary);
+}
+
+/* ===== CARDS ===== */
+.glass-card, .card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 0.75rem; /* rounded-xl */
+  padding: 1.5rem; /* p-6 */
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* gap-4 default for inside cards */
+  transition: all 0.2s ease;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem; /* px-4 py-2.5 */
+  border-radius: 0.5rem; /* rounded-lg */
+  font-size: 0.875rem; /* text-sm */
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--indigo-600);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--indigo-500);
+}
+
+.btn-secondary {
+  background: var(--slate-800);
+  color: #fff;
+}
+.btn-secondary:hover {
+  background: var(--slate-700);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-card);
+}
+.btn-ghost:hover {
+  background: var(--slate-800);
+  color: var(--text-primary);
+}
+
+.btn-icon {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  transition: all 0.2s ease;
+}
+.btn-icon:hover {
+  background: var(--slate-800);
+  color: var(--text-primary);
+}
+
+/* ===== INPUTS ===== */
+.input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
+  border-radius: 0.5rem; /* rounded-lg */
+  padding: 0.625rem 1rem; /* px-4 py-2.5 */
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input:focus {
+  border-color: var(--indigo-500);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); /* focus:ring-2 focus:ring-indigo-500 */
+}
+
+/* ===== BADGES / TAGS ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.badge-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+.badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.badge-info { background: rgba(59, 130, 246, 0.1); color: var(--info); }
+.badge-accent { background: rgba(79, 70, 229, 0.1); color: var(--indigo-500); }
+
+/* ===== UTILITIES ===== */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.justify-center { justify-content: center; }
+
+/* Strict spacing rules */
+.gap-2 { gap: 0.5rem; }  /* text spacing */
+.gap-4 { gap: 1rem; }    /* small components */
+.gap-6 { gap: 1.5rem; }  /* cards */
+.gap-8 { gap: 2rem; }    /* page sections */
+
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Grid logic */
+.grid-dashboard {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.5rem; /* gap-6 */
+}
+.col-span-12 { grid-column: span 12 / span 12; }
+.col-span-8 { grid-column: span 8 / span 8; }
+.col-span-4 { grid-column: span 4 / span 4; }
+.col-span-3 { grid-column: span 3 / span 3; }
+
+/* Animations - Subtle */
+.anim-up {
+  animation: slideUp 0.3s ease forwards;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.10s; }
+.d3 { animation-delay: 0.15s; }
+.d4 { animation-delay: 0.20s; }
+
+/* Modal and Toast basics */
+.toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 50; display: flex; flex-direction: column; gap: 0.5rem; }
+.toast { background: var(--slate-800); border-radius: 0.5rem; padding: 1rem; font-size: 0.875rem; border: 1px solid var(--border-card); }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }

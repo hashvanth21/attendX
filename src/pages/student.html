@@ -12,12 +12,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-  <link rel="stylesheet" href="styles/globals.css">
-  <link rel="stylesheet" href="styles/sidebar.css">
-  <link rel="stylesheet" href="styles/navbar.css">
-  <link rel="stylesheet" href="styles/dashboard.css">
-  <link rel="stylesheet" href="styles/pages.css">
-  <link rel="stylesheet" href="styles/student.css">
+  <link rel="stylesheet" href="../styles/globals.css">
+  <link rel="stylesheet" href="../styles/sidebar.css">
+  <link rel="stylesheet" href="../styles/navbar.css">
+  <link rel="stylesheet" href="../styles/dashboard.css">
+  <link rel="stylesheet" href="../styles/pages.css">
+  <link rel="stylesheet" href="../styles/student.css">
 </head>
 
 <body>
@@ -112,8 +112,8 @@
         <!-- Page Header -->
         <div class="page-header anim-up">
           <div class="page-header-left">
-            <h1 id="greetingText">Good Morning, Student 👋</h1>
-            <p>Here's your academic overview for today</p>
+            <h1 id="greetingText" class="page-title">Good Morning, Student 👋</h1>
+            <p class="secondary-text">Here's your academic overview for today</p>
           </div>
           <div class="flex gap-8">
             <button class="btn btn-ghost btn-sm" id="todayDate">
@@ -131,15 +131,15 @@
         <div class="stats-row anim-up d1" id="statsRow"></div>
 
         <!-- ===== MAIN GRID ===== -->
-        <div class="student-grid">
+        <div class="grid-dashboard">
 
           <!-- LEFT COL -->
-          <div class="flex flex-col gap-28">
+          <div class="col-span-8 flex flex-col gap-6">
 
             <!-- Attendance Chart -->
             <section class="chart-card anim-up d2">
               <div class="chart-card-header">
-                <h3 class="chart-card-title">Attendance Trend</h3>
+                <h3 class="section-title">Attendance Trend</h3>
                 <div class="chart-range-group">
                   <button class="chart-range-btn active" data-range="week">Week</button>
                   <button class="chart-range-btn" data-range="month">Month</button>
@@ -153,8 +153,8 @@
 
             <!-- Subject Breakdown -->
             <section class="anim-up d3">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Subject Attendance</h3>
+              <div class="flex-between mb-16">
+                <h3 class="section-title">Subject Attendance</h3>
                 <a href="attendance.html" class="btn btn-ghost btn-sm">View All</a>
               </div>
               <div class="subject-grid" id="subjectCards">
@@ -166,8 +166,8 @@
 
             <!-- Recent Grades -->
             <section class="glass-card anim-up d4">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Recent Grades</h3>
+              <div class="flex-between mb-16">
+                <h3 class="section-title">Recent Grades</h3>
                 <a href="grades.html" class="btn btn-ghost btn-sm">View All</a>
               </div>
               <div class="table-container">
@@ -190,12 +190,12 @@
           </div>
 
           <!-- RIGHT COL -->
-          <div class="flex flex-col gap-28">
+          <div class="col-span-4 flex flex-col gap-6">
 
             <!-- Today's Schedule -->
             <section class="glass-card anim-right d2">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Today's Schedule</h3>
+              <div class="flex-between mb-16">
+                <h3 class="section-title">Today's Schedule</h3>
                 <span class="badge badge-accent">
                   <i data-lucide="radio" style="width:10px;height:10px"></i> Live
                 </span>
@@ -211,7 +211,7 @@
 
             <!-- Quick Links -->
             <section class="glass-card anim-right d3">
-              <h3 class="mb-16">Quick Actions</h3>
+              <h3 class="section-title mb-16">Quick Actions</h3>
               <div class="quick-links">
                 <a href="attendance.html" class="quick-link-item">
                   <div class="quick-link-icon ql-attendance"><i data-lucide="calendar-check"></i></div>
@@ -242,8 +242,8 @@
 
             <!-- Announcements -->
             <section class="glass-card anim-right d4">
-              <div class="flex items-center justify-between mb-16">
-                <h3>Announcements</h3>
+              <div class="flex-between mb-16">
+                <h3 class="section-title">Announcements</h3>
                 <span class="badge badge-info" id="announceBadge">New</span>
               </div>
               <div id="announcementList" class="announcement-feed">
@@ -270,13 +270,14 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
+  <script src="../services/firebase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-  <script src="js/api.js"></script>
-  <script src="js/mockData.js"></script>
-  <script src="js/dataService.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="../services/api.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../services/dataService.js"></script>
+  <script src="../js/core.js"></script>
+    <script src="../js/dashboards/student.js"></script>
+  <script src="../js/auth.js"></script>
 </body>
 
 </html>

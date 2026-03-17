@@ -127,9 +127,9 @@ const initAuth = () => {
   // --- State Observer ---
   auth.onAuthStateChanged(async (user) => {
     const isLocal = sessionStorage.getItem("isLocalSession") === "true";
-    const currentPage = getCurrentPageName();
-    const isLoginPage = currentPage === "login.html";
-    const isRouterPage = currentPage === "index.html" || currentPage === "";
+    const currentPage = getCurrentPageName().replace(/\.html$/, '');
+    const isLoginPage = currentPage === "login";
+    const isRouterPage = currentPage === "index" || currentPage === "";
 
     if (isRouterPage) return;
 

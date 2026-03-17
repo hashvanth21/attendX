@@ -1,11 +1,11 @@
-const CACHE_NAME = 'attendx-cache-v1';
+const CACHE_NAME = 'attendx-cache-v2';
 const urlsToCache = [
   '/',
   '/index.html',
-  '/login.html',
-  '/css/styles.css',
-  '/js/auth.js',
-  '/js/api.js'
+  '/src/pages/login.html',
+  '/src/styles/globals.css',
+  '/src/js/auth.js',
+  '/src/services/api.js'
 ];
 
 self.addEventListener('install', event => {

@@ -1,0 +1,78 @@
+/* ===== DASHBOARD LAYOUT ===== */
+.app-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.2s ease;
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.5rem 1.5rem; /* px-6 py-6 */
+  margin-top: var(--navbar-height);
+}
+
+/* Page Header */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem; /* gap-8 conceptually */
+}
+
+/* Stat Cards */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+}
+.stat-card:hover { border-color: var(--slate-700); }
+.stat-card-icon {
+  width: 40px; height: 40px; border-radius: 0.5rem;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1rem;
+}
+.stat-card-icon svg { width: 20px; height: 20px; }
+.stat-card-value {
+  font-size: 1.5rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;
+}
+.stat-card-label { font-size: 0.875rem; color: var(--text-secondary); }
+
+/* Table overrides to fit minimal style */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 0.75rem 1rem; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); border-bottom: 1px solid var(--border-card); text-transform: uppercase; letter-spacing: 0.05em; }
+td { padding: 1rem; font-size: 0.875rem; color: var(--text-primary); border-bottom: 1px solid var(--border-card); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--slate-800); }
+.table-container { border: 1px solid var(--border-card); border-radius: 0.75rem; overflow: hidden; }
+
+/* Chart Containers */
+.chart-container { width: 100%; min-height: 260px; position: relative; }
+
+/* Toggle Switch Minimal */
+.toggle-switch { width: 44px; height: 24px; background: var(--slate-700); border-radius: 999px; cursor: pointer; border: none; position: relative; transition: background 0.2s; }
+.toggle-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+.toggle-switch.active { background: var(--success); }
+.toggle-switch.active::after { transform: translateX(20px); }
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .grid-dashboard { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .col-span-8, .col-span-4, .col-span-3 { grid-column: span 12 / span 12; }
+  .main-area { margin-left: 0; }
+  .main-content { padding: 1rem; margin-top: var(--navbar-height); }
+}

@@ -14,10 +14,10 @@
         rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-    <link rel="stylesheet" href="styles/globals.css">
-    <link rel="stylesheet" href="styles/sidebar.css">
-    <link rel="stylesheet" href="styles/navbar.css">
-    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="../styles/globals.css">
+    <link rel="stylesheet" href="../styles/sidebar.css">
+    <link rel="stylesheet" href="../styles/navbar.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
 </head>
 
 <body>
@@ -116,8 +116,8 @@
                 <!-- Header -->
                 <div class="page-header anim-up">
                     <div class="page-header-left">
-                        <h1 id="facultyPageTitle">Faculty Dashboard</h1>
-                        <p id="facultyPageSubtitle">CS201 — Data Structures & Algorithms · Section A</p>
+                        <h1 id="facultyPageTitle" class="page-title">Faculty Dashboard</h1>
+                        <p id="facultyPageSubtitle" class="secondary-text">CS201 — Data Structures & Algorithms · Section A</p>
                     </div>
                     <div class="flex gap-8 items-center">
                         <!-- Freeze Countdown -->
@@ -140,10 +140,10 @@
                 </div>
 
                 <!-- Teacher Stats Row -->
-                <div class="grid-cols-4 mb-28 anim-up d1" id="facultyStats"></div>
+                <div class="grid-cols-4 mb-6 anim-up d1" id="facultyStats"></div>
 
                 <!-- Session Control Banner -->
-                <div class="glass-card anim-up d2 mb-28" id="sessionBanner"
+                <div class="card anim-up d2 mb-6" id="sessionBanner"
                     style="background:linear-gradient(135deg, rgba(94,92,230,0.12), rgba(48,209,88,0.08)); border-color:var(--accent-border); display:flex; align-items:center; gap:16px; padding:16px 24px;">
                     <div style="width:10px;height:10px;border-radius:50%;background:var(--success);animation:livePulse 2s infinite; flex-shrink:0;"></div>
                     <div style="flex:1;">
@@ -159,10 +159,10 @@
                 <!-- Main Grid -->
                 <div class="grid-dashboard">
                     <!-- LEFT: Student Attendance List -->
-                    <div>
-                        <div class="glass-card anim-up d2">
-                            <div class="flex-between mb-16">
-                                <h3>Student Attendance</h3>
+                    <div class="col-span-8 flex flex-col gap-6">
+                        <div class="card anim-up d2">
+                            <div class="flex-between mb-4">
+                                <h3 class="section-title">Student Attendance</h3>
                                 <div class="flex gap-8">
                                     <button class="btn btn-ghost btn-sm" onclick="markAll(true)">
                                         <i data-lucide="check-check" style="width:14px;height:14px"></i> All Present
@@ -173,7 +173,7 @@
                                 </div>
                             </div>
                             <!-- Search Filter -->
-                            <div class="mb-16">
+                            <div class="mb-4">
                                 <input type="text" class="input" placeholder="Search student name or roll no..."
                                     id="studentSearchInput" oninput="filterStudentList(this.value)"/>
                             </div>
@@ -182,11 +182,11 @@
                     </div>
 
                     <!-- RIGHT: Analytics & Quick Actions -->
-                    <div class="flex flex-col gap-24">
+                    <div class="col-span-4 flex flex-col gap-6">
                         <!-- Attendance Breakdown Chart -->
                         <div class="chart-card anim-right d2">
                             <div class="chart-card-header">
-                                <h3 class="chart-card-title">Session Breakdown</h3>
+                                <h3 class="section-title">Session Breakdown</h3>
                                 <span class="badge badge-accent">Today</span>
                             </div>
                             <div style="flex:1; min-height:200px;">
@@ -195,9 +195,9 @@
                         </div>
 
                         <!-- At-Risk Students -->
-                        <div class="glass-card anim-right d3">
-                            <div class="flex-between mb-16">
-                                <h3>At-Risk Students</h3>
+                        <div class="card anim-right d3">
+                            <div class="flex-between mb-4">
+                                <h3 class="section-title">At-Risk Students</h3>
                                 <span class="badge badge-danger" id="atRiskCount">0</span>
                             </div>
                             <div id="atRiskList"
@@ -207,8 +207,8 @@
                         </div>
 
                         <!-- Quick Actions -->
-                        <div class="glass-card anim-right d4">
-                            <h3 class="mb-16">Quick Actions</h3>
+                        <div class="card anim-right d4">
+                            <h3 class="mb-4">Quick Actions</h3>
                             <div class="flex flex-col gap-8">
                                 <button class="btn btn-ghost w-full" style="justify-content:flex-start">
                                     <i data-lucide="qr-code" style="width:16px;height:16px"></i> Open QR Scanner
@@ -243,13 +243,14 @@
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js"></script>
+    <script src="../services/firebase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="js/mockData.js"></script>
-    <script src="js/dataService.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/api.js"></script>
+    <script src="../js/mockData.js"></script>
+    <script src="../services/dataService.js"></script>
+    <script src="../js/core.js"></script>
+    <script src="../js/dashboards/faculty.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../services/api.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             // Wait for auth to be ready

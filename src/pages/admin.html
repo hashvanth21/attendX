@@ -13,10 +13,10 @@
         rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-    <link rel="stylesheet" href="styles/globals.css">
-    <link rel="stylesheet" href="styles/sidebar.css">
-    <link rel="stylesheet" href="styles/navbar.css">
-    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="../styles/globals.css">
+    <link rel="stylesheet" href="../styles/sidebar.css">
+    <link rel="stylesheet" href="../styles/navbar.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
 </head>
 
 <body>
@@ -112,8 +112,8 @@
                 <!-- Header -->
                 <div class="page-header anim-up">
                     <div class="page-header-left">
-                        <h1>Admin Command Center</h1>
-                        <p>System monitoring, user management, and global policies</p>
+                        <h1 class="page-title">Admin Command Center</h1>
+                        <p class="secondary-text">System monitoring, user management, and global policies</p>
                     </div>
                     <div class="flex gap-12">
                         <button class="btn btn-ghost">
@@ -128,15 +128,15 @@
                 </div>
 
                 <!-- System Stats Row -->
-                <div class="grid-cols-4 mb-28 anim-up d1" id="adminStats"></div>
+                <div class="grid-cols-4 mb-6 anim-up d1" id="adminStats"></div>
 
                 <!-- Main Grid -->
                 <div class="grid-dashboard">
                     <!-- LEFT: User Management -->
-                    <div>
-                        <div class="glass-card anim-up d2">
-                            <div class="flex-between mb-16">
-                                <h3>User Directory</h3>
+                    <div class="col-span-8 flex flex-col gap-6">
+                        <div class="card anim-up d2">
+                            <div class="flex-between mb-4">
+                                <h3 class="section-title">User Directory</h3>
                                 <div class="flex gap-8">
                                     <div class="search-bar" style="max-width:200px; height:36px;">
                                         <i data-lucide="search" style="width:14px; height:14px;"></i>
@@ -156,11 +156,11 @@
                     </div>
 
                     <!-- RIGHT: System Insight & Settings -->
-                    <div class="flex flex-col gap-24">
+                    <div class="col-span-4 flex flex-col gap-6">
                         <!-- System Load Chart -->
                         <div class="chart-card anim-right d2">
                             <div class="chart-card-header">
-                                <h3 class="chart-card-title">Attendance Trends</h3>
+                                <h3 class="section-title">Attendance Trends</h3>
                                 <span class="badge badge-accent">7 Days</span>
                             </div>
                             <div style="flex:1; min-height:240px;">
@@ -169,8 +169,8 @@
                         </div>
 
                         <!-- Global Policy Quick Toggle -->
-                        <div class="glass-card anim-right d3">
-                            <h3 class="mb-16">System Policies</h3>
+                        <div class="card anim-right d3">
+                            <h3 class="mb-4">System Policies</h3>
                             <div class="flex flex-col gap-16">
                                 <div class="flex-between">
                                     <div>
@@ -199,19 +199,19 @@
                 </div>
 
                 <!-- Course Management Section (Delayed) -->
-                <div class="glass-card anim-up d4 mt-28">
-                    <div class="flex-between mb-16">
-                        <h3>Active Courses</h3>
+                <div class="card anim-up d4 mt-6">
+                    <div class="flex-between mb-4">
+                        <h3 class="section-title">Active Courses</h3>
                         <button class="btn btn-ghost btn-sm">Manage All Courses</button>
                     </div>
                     <div id="adminCoursesTable"></div>
                 </div>
 
                 <!-- Bulk Import Section -->
-                <div class="glass-card anim-up d5 mt-28" id="bulkImportSection">
-                    <div class="flex-between mb-16">
+                <div class="card anim-up d5 mt-6" id="bulkImportSection">
+                    <div class="flex-between mb-4">
                         <div>
-                            <h3>Bulk Import Users</h3>
+                            <h3 class="section-title">Bulk Import Users</h3>
                             <p style="font-size:.8125rem;color:var(--text-muted);margin-top:4px;">Upload a CSV file to create multiple user accounts at once</p>
                         </div>
                         <a href="#" class="btn btn-ghost btn-sm" id="downloadTemplateBtn" style="text-decoration:none;">
@@ -266,9 +266,9 @@
     <!-- Add Student Modal -->
     <div id="addStudentModal" class="modal"
         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(8px); z-index:1000; align-items:center; justify-content:center;">
-        <div class="glass-card" style="width:100%; max-width:500px; padding:32px;">
+        <div class="card" style="width:100%; max-width:500px; padding:32px;">
             <div class="flex items-center justify-between mb-24">
-                <h3>Add New Student</h3>
+                <h3 class="section-title">Add New Student</h3>
                 <button class="btn-icon" onclick="hideAddStudentModal()"><i data-lucide="x"></i></button>
             </div>
             <form id="addStudentForm" class="flex flex-col gap-16">
@@ -316,12 +316,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js"></script>
-    <script src="js/mockData.js"></script>
-    <script src="js/dataService.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/api.js"></script>
+    <script src="../services/firebase-config.js"></script>
+    <script src="../js/mockData.js"></script>
+    <script src="../services/dataService.js"></script>
+    <script src="../js/core.js"></script>
+    <script src="../js/dashboards/admin.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../services/api.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             // Wait for auth to be ready

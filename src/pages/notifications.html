@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="AttendX — View your academic grades, assessment scores, and performance analytics.">
-    <title>AttendX — Grades</title>
+        content="AttendX — Notification Center with alerts for late arrivals, absences, bunk detection, and academic updates.">
+    <title>AttendX — Notifications</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,11 +14,11 @@
         rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-    <link rel="stylesheet" href="styles/globals.css">
-    <link rel="stylesheet" href="styles/sidebar.css">
-    <link rel="stylesheet" href="styles/navbar.css">
-    <link rel="stylesheet" href="styles/dashboard.css">
-    <link rel="stylesheet" href="styles/pages.css">
+    <link rel="stylesheet" href="../styles/globals.css">
+    <link rel="stylesheet" href="../styles/sidebar.css">
+    <link rel="stylesheet" href="../styles/navbar.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+    <link rel="stylesheet" href="../styles/pages.css">
 </head>
 
 <body>
@@ -38,12 +38,10 @@
                 <a href="index.html" class="sidebar-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
                 <a href="attendance.html" class="sidebar-link"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
                 <a href="analytics.html" class="sidebar-link"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
-                <div class="sidebar-section-label">Academics</div>
-                <a href="grades.html" class="sidebar-link active" aria-current="page"><i data-lucide="award"></i><span>Grades</span></a>
                 <div class="sidebar-section-label">Data</div>
                 <a href="reports.html" class="sidebar-link"><i data-lucide="file-text"></i><span>Reports & Export</span></a>
                 <div class="sidebar-section-label">Other</div>
-                <a href="notifications.html" class="sidebar-link">
+                <a href="notifications.html" class="sidebar-link active" aria-current="page">
                     <i data-lucide="bell"></i><span>Notifications</span>
                     <span class="sidebar-link-badge" id="sidebarUnreadBadge">3</span>
                 </a>
@@ -72,7 +70,7 @@
                             data-lucide="menu"></i></button>
                     <div class="search-bar">
                         <i data-lucide="search"></i>
-                        <input type="text" placeholder="Search grades..." aria-label="Search">
+                        <input type="text" id="notifSearch" placeholder="Search notifications..." aria-label="Search">
                     </div>
                 </div>
                 <div class="navbar-right">
@@ -94,55 +92,32 @@
                 <!-- Page Header -->
                 <div class="page-header anim-up">
                     <div class="page-header-left">
-                        <h1>Academic Performance</h1>
-                        <p>View your grades and assessment scores across all subjects</p>
+                        <h1 class="page-title">Notification Center</h1>
+                        <p id="unreadCount">Loading...</p>
+                    </div>
+                    <div class="flex gap-12">
+                        <button class="btn btn-ghost" id="markAllReadBtn">
+                            <i data-lucide="check-check" style="width:16px;height:16px;margin-right:8px;"></i>
+                            Mark All Read
+                        </button>
                     </div>
                 </div>
 
-                <!-- Summary Stats -->
-                <div class="grid-cols-4 anim-up d2" id="gradeStats">
-                    <div class="stat-card">
-                        <div class="stat-card-icon accent"><i data-lucide="trending-up"></i></div>
-                        <div class="stat-card-value" id="gpaValue">8.7</div>
-                        <div class="stat-card-label">Current GPA</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-card-icon success"><i data-lucide="check-circle"></i></div>
-                        <div class="stat-card-value" id="totalAssessments">12</div>
-                        <div class="stat-card-label">Assessments</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-card-icon info"><i data-lucide="trophy"></i></div>
-                        <div class="stat-card-value" id="highestScore">96%</div>
-                        <div class="stat-card-label">Highest Score</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-card-icon warning"><i data-lucide="alert-triangle"></i></div>
-                        <div class="stat-card-value" id="pendingCount">3</div>
-                        <div class="stat-card-label">Pending Results</div>
-                    </div>
+                <!-- Filter Tabs -->
+                <div class="filter-tabs anim-up d2">
+                    <button class="filter-tab active" data-filter="all">All <span class="filter-tab-count"
+                            id="countAll"></span></button>
+                    <button class="filter-tab" data-filter="alert">Alerts <span class="filter-tab-count"
+                            id="countAlert"></span></button>
+                    <button class="filter-tab" data-filter="academic">Academic <span class="filter-tab-count"
+                            id="countAcademic"></span></button>
+                    <button class="filter-tab" data-filter="system">System <span class="filter-tab-count"
+                            id="countSystem"></span></button>
                 </div>
 
-                <!-- Subject-wise Grade Cards -->
-                <div class="glass-card anim-up d3">
-                    <div class="flex-between mb-16">
-                        <h3>Subject-wise Grades</h3>
-                        <div class="filter-tabs" id="gradeFilterTabs">
-                            <button class="filter-tab active" data-filter="all">All</button>
-                            <button class="filter-tab" data-filter="published">Published</button>
-                            <button class="filter-tab" data-filter="draft">Pending</button>
-                        </div>
-                    </div>
-                    <div id="gradeCardsContainer"></div>
-                </div>
-
-                <!-- Assessment History Table -->
-                <div class="glass-card anim-up d4" style="margin-top:28px;">
-                    <div class="flex-between mb-16">
-                        <h3>Assessment History</h3>
-                        <span class="badge badge-accent" id="assessmentCountBadge">12 assessments</span>
-                    </div>
-                    <div id="assessmentTable"></div>
+                <!-- Notifications List -->
+                <div class="card anim-up d3" style="padding:0;overflow:hidden;">
+                    <div id="notificationsList"></div>
                 </div>
 
             </main>
@@ -151,9 +126,11 @@
         <!-- Mobile Bottom Nav -->
         <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
             <a href="index.html" class="mobile-nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
-            <a href="attendance.html" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
-            <a href="grades.html" class="mobile-nav-item active"><i data-lucide="award"></i><span>Grades</span></a>
-            <a href="notifications.html" class="mobile-nav-item"><i data-lucide="bell"></i><span>Alerts</span></a>
+            <a href="attendance.html" class="mobile-nav-item"><i
+                    data-lucide="calendar-check"></i><span>Attendance</span></a>
+            <a href="analytics.html" class="mobile-nav-item"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            <a href="notifications.html" class="mobile-nav-item active"><i
+                    data-lucide="bell"></i><span>Alerts</span></a>
             <a href="settings.html" class="mobile-nav-item"><i data-lucide="settings"></i><span>Settings</span></a>
         </nav>
 
@@ -163,13 +140,12 @@
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js"></script>
-    <script src="js/mockData.js"></script>
-    <script src="js/dataService.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/pages.js"></script>
-    <script src="js/auth.js"></script>
+    <script src="../services/firebase-config.js"></script>
+    <script src="../js/mockData.js"></script>
+    <script src="../services/dataService.js"></script>
+    <script src="../js/core.js"></script>
+    <script src="../js/pages.js"></script>
+    <script src="../js/auth.js"></script>
 </body>
 
 </html>

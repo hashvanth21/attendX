@@ -12,12 +12,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-  <link rel="stylesheet" href="styles/globals.css">
-  <link rel="stylesheet" href="styles/sidebar.css">
-  <link rel="stylesheet" href="styles/navbar.css">
-  <link rel="stylesheet" href="styles/dashboard.css">
-  <link rel="stylesheet" href="styles/pages.css">
-  <link rel="stylesheet" href="styles/student.css">
+  <link rel="stylesheet" href="../styles/globals.css">
+  <link rel="stylesheet" href="../styles/sidebar.css">
+  <link rel="stylesheet" href="../styles/navbar.css">
+  <link rel="stylesheet" href="../styles/dashboard.css">
+  <link rel="stylesheet" href="../styles/pages.css">
+  <link rel="stylesheet" href="../styles/student.css">
 </head>
 
 <body>
@@ -108,9 +108,8 @@
         <!-- Page Header -->
         <div class="page-header anim-up">
           <div class="page-header-left">
-            <h1>My Courses</h1>
-            <p>View your enrolled courses, credits, and attendance per subject</p>
-          </div>
+            <h1 class="page-title">My Courses</h1>
+            <p class="secondary-text">View your enrolled courses, credits, and attendance per subject</p></div>
           <div class="flex gap-8">
             <span class="badge badge-accent" id="semesterBadge">Semester 4</span>
             <span class="badge badge-info" id="creditBadge">24 Credits</span>
@@ -170,7 +169,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
+  <script src="../services/firebase-config.js"></script>
   <script>
     // ── Mock Course Data ──
     const COURSES = [
