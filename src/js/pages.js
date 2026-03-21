@@ -55,6 +55,14 @@ let lastAction = null;
 function initAttendancePage() {
     renderAttendancePageStats();
     renderSessionTabs();
+
+    const role = sessionStorage.getItem('userRole');
+    if (role === 'teacher' || role === 'admin') {
+        window.switchView('faculty');
+    } else {
+        window.switchView('student');
+    }
+
     renderStudentHourlyLog();
     renderFacultyDetailList();
     renderSessionSummary();

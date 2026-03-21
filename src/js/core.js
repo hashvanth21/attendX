@@ -14,14 +14,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadNavbarUnreadBadge();
 });
 
-/**
- * Detect which dashboard/page is currently open.
- */
 function detectPage() {
   const p = window.location.pathname.toLowerCase();
   if (p.includes('login') || p.includes('index') || p === '/' || p === '') return 'auth';
   if (p.includes('faculty')) return 'faculty';
   if (p.includes('admin')) return 'admin';
+  if (p.includes('student')) return 'student';
+  
+  const role = sessionStorage.getItem('userRole');
+  if (role === 'teacher') return 'faculty';
+  if (role === 'admin') return 'admin';
   return 'student';
 }
 
@@ -135,8 +137,11 @@ function escHtml(str) {
 // =========================================================
 async function loadNavbarUnreadBadge() {
   try {
-    const result = await window.notificationsApi?.getUnreadCount();
-    const count = result?.unread ?? 0;
+    let count = 0;
+    if (window.notificationsApi && typeof window.notificationsApi.getUnreadCount === 'function') {
+      const result = await window.notificationsApi.getUnreadCount();
+      count = (result && result.unread) ? result.unread : 0;
+    }
     const dot = document.querySelector('.notification-dot');
     if (dot) {
       dot.style.display = count > 0 ? '' : 'none';

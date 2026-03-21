@@ -107,57 +107,61 @@
                 </div>
 
                 <!-- Filters + Summary (2-col grid) -->
-                <div class="grid-dashboard anim-up d2" style="margin-bottom:28px;">
-                    <div class="card">
-                        <h3 class="mb-4">Report Filters</h3>
-                        <div class="settings-group">
-                            <div class="settings-field">
-                                <label class="settings-label">Report Type</label>
-                                <div class="report-type-tabs" id="reportTypeTabs">
-                                    <button class="report-type-btn active" data-type="daily">Daily</button>
-                                    <button class="report-type-btn" data-type="weekly">Weekly</button>
-                                    <button class="report-type-btn" data-type="monthly">Monthly</button>
-                                    <button class="report-type-btn" data-type="custom">Custom</button>
+                <div class="grid grid-cols-12 gap-6 anim-up d2" style="margin-bottom:28px;">
+                    <div class="col-span-12 md:col-span-4 flex flex-col gap-6">
+                        <div class="card anim-up d2">
+                            <h3 class="mb-4">Report Filters</h3>
+                            <div class="settings-group">
+                                <div class="settings-field">
+                                    <label class="settings-label">Report Type</label>
+                                    <div class="report-type-tabs" id="reportTypeTabs">
+                                        <button class="report-type-btn active" data-type="daily">Daily</button>
+                                        <button class="report-type-btn" data-type="weekly">Weekly</button>
+                                        <button class="report-type-btn" data-type="monthly">Monthly</button>
+                                        <button class="report-type-btn" data-type="custom">Custom</button>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="settings-field" id="dateRangeField">
-                                <label class="settings-label">Date Range</label>
-                                <div class="flex gap-8">
-                                    <input type="date" class="input" value="2026-03-01" id="reportDateFrom" style="flex:1;">
-                                    <span style="color:var(--text-muted);align-self:center">to</span>
-                                    <input type="date" class="input" value="2026-03-11" id="reportDateTo" style="flex:1;">
+                                <div class="settings-field" id="dateRangeField">
+                                    <label class="settings-label">Date Range</label>
+                                    <div class="flex gap-8">
+                                        <input type="date" class="input" value="2026-03-01" id="reportDateFrom" style="flex:1;">
+                                        <span style="color:var(--text-muted);align-self:center">to</span>
+                                        <input type="date" class="input" value="2026-03-11" id="reportDateTo" style="flex:1;">
+                                    </div>
                                 </div>
+                                <div class="settings-field">
+                                    <label class="settings-label">Subject Filter</label>
+                                    <select class="input" id="reportSubjectFilter" style="cursor:pointer;">
+                                        <option value="all">All Subjects</option>
+                                        <option value="CS201">CS201 — Data Structures</option>
+                                        <option value="CS202">CS202 — Operating Systems</option>
+                                        <option value="CS203">CS203 — Database Management</option>
+                                        <option value="CS204">CS204 — Computer Networks</option>
+                                        <option value="CS205">CS205 — Software Engineering</option>
+                                        <option value="MA201">MA201 — Discrete Mathematics</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label class="settings-label">Status Filter</label>
+                                    <select class="input" id="reportStatusFilter" style="cursor:pointer;">
+                                        <option value="all">All Status</option>
+                                        <option value="safe">Safe (≥85%)</option>
+                                        <option value="low">Low (75-84%)</option>
+                                        <option value="risk">At Risk (<75%)</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary" style="width:100%;margin-top:8px;" id="generateReportBtn">
+                                    <i data-lucide="refresh-cw" style="width:14px;height:14px"></i> Generate Preview
+                                </button>
                             </div>
-                            <div class="settings-field">
-                                <label class="settings-label">Subject Filter</label>
-                                <select class="input" id="reportSubjectFilter" style="cursor:pointer;">
-                                    <option value="all">All Subjects</option>
-                                    <option value="CS201">CS201 — Data Structures</option>
-                                    <option value="CS202">CS202 — Operating Systems</option>
-                                    <option value="CS203">CS203 — Database Management</option>
-                                    <option value="CS204">CS204 — Computer Networks</option>
-                                    <option value="CS205">CS205 — Software Engineering</option>
-                                    <option value="MA201">MA201 — Discrete Mathematics</option>
-                                </select>
-                            </div>
-                            <div class="settings-field">
-                                <label class="settings-label">Status Filter</label>
-                                <select class="input" id="reportStatusFilter" style="cursor:pointer;">
-                                    <option value="all">All Status</option>
-                                    <option value="safe">Safe (≥85%)</option>
-                                    <option value="low">Low (75-84%)</option>
-                                    <option value="risk">At Risk (<75%)</option>
-                                </select>
-                            </div>
-                            <button class="btn btn-primary" style="width:100%;margin-top:8px;" id="generateReportBtn">
-                                <i data-lucide="refresh-cw" style="width:14px;height:14px"></i> Generate Preview
-                            </button>
                         </div>
                     </div>
 
-                    <div class="card">
-                        <h3 class="mb-4">Report Summary</h3>
-                        <div id="reportSummary"></div>
+                    <div class="col-span-12 md:col-span-8 flex flex-col gap-6">
+                        <div class="card anim-up d2">
+                            <h3 class="mb-4">Report Summary</h3>
+                            <div id="reportSummary"></div>
+                        </div>
                     </div>
                 </div>
 

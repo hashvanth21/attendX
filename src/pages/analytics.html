@@ -113,8 +113,8 @@
                 <div class="stats-row" id="analyticsStats"></div>
 
                 <!-- TOP ROW: Heatmap + Breakdown Chart -->
-                <div class="grid-dashboard" style="margin-bottom:28px;">
-                    <div class="card anim-up d2">
+                <div class="grid grid-cols-12 gap-6" style="margin-bottom:28px;">
+                    <div class="col-span-12 md:col-span-6 card anim-up d2">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="section-title">Hourly Attendance Heatmap</h3>
                             <span class="caption">Last 7 days · % attendance per session</span>
@@ -127,7 +127,7 @@
                         </div>
                     </div>
 
-                    <div class="card anim-right d2">
+                    <div class="col-span-12 md:col-span-6 card anim-right d2">
                         <h3 class="mb-4">Subject Breakdown</h3>
                         <div class="chart-container" style="height:320px">
                             <canvas id="analyticsSubjectChart"></canvas>
@@ -136,8 +136,8 @@
                 </div>
 
                 <!-- BOTTOM ROW: Student Timeline + Trend -->
-                <div class="grid-dashboard" style="margin-bottom:28px;">
-                    <div class="card anim-up d4">
+                <div class="grid grid-cols-12 gap-6" style="margin-bottom:28px;">
+                    <div class="col-span-12 md:col-span-6 card anim-up d4">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="section-title">Student Timeline — Today</h3>
                             <span class="caption">Per-student hourly status</span>
@@ -145,7 +145,7 @@
                         <div id="studentTimeline" class="timeline-grid"></div>
                     </div>
 
-                    <div class="flex flex-col gap-24">
+                    <div class="col-span-12 md:col-span-6 flex flex-col gap-6">
                         <div class="card anim-right d4">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="section-title">Monthly Trend</h3>

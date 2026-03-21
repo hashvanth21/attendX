@@ -140,9 +140,9 @@
 
                 <!-- FACULTY VIEW -->
                 <div id="facultyView" style="display:none;">
-                    <div class="grid-dashboard">
+                    <div class="grid grid-cols-12 gap-6">
                         <!-- LEFT: Student List with detailed status -->
-                        <div>
+                        <div class="col-span-12 md:col-span-8">
                             <div class="card anim-up d3">
                                 <div class="flex items-center justify-between mb-4">
                                     <div>
@@ -173,7 +173,7 @@
                         </div>
 
                         <!-- RIGHT: Quick stats + status legend -->
-                        <div class="flex flex-col gap-24">
+                        <div class="col-span-12 md:col-span-4 flex flex-col gap-6">
                             <div class="card anim-right d2">
                                 <h3 class="mb-4">Session Summary</h3>
                                 <div id="sessionSummary"></div>

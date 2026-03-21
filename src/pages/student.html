@@ -1,79 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AttendX — Student Dashboard with attendance, grades, courses, and schedule at a glance.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AttendX — Student Dashboard</title>
+  <meta name="description" content="AttendX Student Dashboard — Track your attendance, schedule, and academic performance in real time." />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-  <link rel="stylesheet" href="../styles/globals.css">
-  <link rel="stylesheet" href="../styles/sidebar.css">
-  <link rel="stylesheet" href="../styles/navbar.css">
-  <link rel="stylesheet" href="../styles/dashboard.css">
-  <link rel="stylesheet" href="../styles/pages.css">
-  <link rel="stylesheet" href="../styles/student.css">
+  <!-- Styles -->
+  <link rel="stylesheet" href="../styles/base.css" />
+  <link rel="stylesheet" href="../styles/sidebar.css" />
+  <link rel="stylesheet" href="../styles/navbar.css" />
+  <link rel="stylesheet" href="../styles/dashboard.css" />
+  <link rel="stylesheet" href="../styles/student.css" />
 </head>
-
 <body>
   <div class="app-wrapper">
 
     <!-- ===== SIDEBAR ===== -->
-    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-logo"><i data-lucide="graduation-cap"></i></div>
-        <div class="sidebar-brand">
-          <span class="sidebar-brand-name">AttendX</span>
-          <span class="sidebar-brand-sub">Student Portal</span>
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">
+            <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="12" stroke="#5E5CE6" stroke-width="2.5"/><path d="M9 14.5L12.5 18L19 11" stroke="#5E5CE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="sidebar-logo-text">Attend<span class="accent">X</span></span>
         </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+        </button>
       </div>
+
       <nav class="sidebar-nav">
-        <div class="sidebar-section-label">Overview</div>
-        <a href="student.html" class="sidebar-link active" aria-current="page">
-          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
-        </a>
-        <a href="attendance.html" class="sidebar-link">
-          <i data-lucide="calendar-check"></i><span>Attendance</span>
-        </a>
-        <a href="analytics.html" class="sidebar-link">
-          <i data-lucide="bar-chart-3"></i><span>Analytics</span>
-        </a>
+        <div class="nav-section">
+          <span class="nav-section-label">Main</span>
+          <a href="#" class="nav-item active" id="nav-dashboard">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+          </a>
+          <a href="#" class="nav-item" id="nav-attendance">
+            <i data-lucide="calendar-check"></i><span>My Attendance</span>
+          </a>
+          <a href="#" class="nav-item" id="nav-schedule">
+            <i data-lucide="clock"></i><span>Schedule</span>
+          </a>
+          <a href="#" class="nav-item" id="nav-grades">
+            <i data-lucide="graduation-cap"></i><span>Grades</span>
+          </a>
+        </div>
 
-        <div class="sidebar-section-label">Academics</div>
-        <a href="courses.html" class="sidebar-link">
-          <i data-lucide="book-open"></i><span>Courses</span>
-        </a>
-        <a href="grades.html" class="sidebar-link">
-          <i data-lucide="award"></i><span>Grades</span>
-        </a>
-        <a href="timetable.html" class="sidebar-link">
-          <i data-lucide="calendar"></i><span>Timetable</span>
-        </a>
-
-        <div class="sidebar-section-label">Other</div>
-        <a href="notifications.html" class="sidebar-link">
-          <i data-lucide="bell"></i><span>Notifications</span>
-          <span class="sidebar-link-badge" id="notifBadge"></span>
-        </a>
-        <a href="settings.html" class="sidebar-link">
-          <i data-lucide="settings"></i><span>Settings</span>
-        </a>
+        <div class="nav-section">
+          <span class="nav-section-label">More</span>
+          <a href="#" class="nav-item" id="nav-reports">
+            <i data-lucide="bar-chart-3"></i><span>Reports</span>
+          </a>
+          <a href="#" class="nav-item" id="nav-notifications">
+            <i data-lucide="bell"></i><span>Notifications</span>
+            <span class="nav-badge" id="notifBadge">3</span>
+          </a>
+          <a href="#" class="nav-item" id="nav-settings">
+            <i data-lucide="settings"></i><span>Settings</span>
+          </a>
+        </div>
       </nav>
+
       <div class="sidebar-footer">
         <div class="sidebar-user">
-          <div class="sidebar-avatar" id="sidebarAvatar">ST</div>
+          <div class="sidebar-user-avatar" id="sidebarAvatar">KS</div>
           <div class="sidebar-user-info">
-            <span class="sidebar-user-name" id="sidebarUserName">Student</span>
-            <span class="sidebar-user-role" id="sidebarUserRole">Student</span>
+            <span class="sidebar-user-name" id="sidebarUserName">Kamalesh Kumar</span>
+            <span class="sidebar-user-role">Student</span>
           </div>
-          <button class="btn-icon" onclick="logout()" title="Logout" style="margin-left: auto; color: var(--danger);">
-            <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
-          </button>
         </div>
       </div>
     </aside>
@@ -82,202 +88,222 @@
     <div class="main-area">
 
       <!-- Navbar -->
-      <header class="navbar" role="banner">
+      <header class="navbar" id="navbar">
         <div class="navbar-left">
-          <button class="navbar-menu-btn btn-icon" id="menuToggle" aria-label="Toggle menu">
+          <button class="navbar-menu-btn" id="navMenuBtn" aria-label="Open sidebar">
             <i data-lucide="menu"></i>
           </button>
-          <div class="search-bar">
-            <i data-lucide="search"></i>
-            <input type="text" placeholder="Search courses, subjects..." aria-label="Search">
-            <span class="search-shortcut">⌘K</span>
+          <div class="navbar-breadcrumb">
+            <span class="breadcrumb-item">AttendX</span>
+            <i data-lucide="chevron-right" class="breadcrumb-sep"></i>
+            <span class="breadcrumb-item active">Student Dashboard</span>
           </div>
         </div>
         <div class="navbar-right">
-          <button class="navbar-icon-btn" aria-label="Toggle theme" id="themeToggle">
+          <div class="navbar-search">
+            <i data-lucide="search" class="navbar-search-icon"></i>
+            <input type="text" placeholder="Search courses, teachers..." class="navbar-search-input" id="navSearch" />
+          </div>
+          <button class="navbar-icon-btn" id="navNotifBtn" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="navbar-notif-dot" id="navNotifDot"></span>
+          </button>
+          <button class="navbar-icon-btn" id="themeToggleBtn" aria-label="Toggle theme">
             <i data-lucide="moon"></i>
           </button>
-          <button class="navbar-icon-btn" aria-label="Notifications">
-            <i data-lucide="bell"></i>
-            <span class="notification-dot"></span>
-          </button>
-          <span class="navbar-divider"></span>
-          <button class="navbar-avatar" aria-label="User menu" id="navAvatar">ST</button>
+          <div class="navbar-avatar" id="navAvatar">KS</div>
         </div>
       </header>
 
-      <!-- ===== CONTENT ===== -->
-      <main class="main-content" id="mainContent">
+      <!-- Main Content -->
+      <main class="main-content">
 
         <!-- Page Header -->
-        <div class="page-header anim-up">
+        <section class="page-header" id="pageHeader">
           <div class="page-header-left">
-            <h1 id="greetingText" class="page-title">Good Morning, Student 👋</h1>
-            <p class="secondary-text">Here's your academic overview for today</p>
+            <h1 class="page-title">Good Morning, <span id="studentFirstName">Kamalesh</span> 👋</h1>
+            <p class="page-subtitle">Here's your attendance overview for <span id="currentDate">today</span></p>
           </div>
-          <div class="flex gap-8">
-            <button class="btn btn-ghost btn-sm" id="todayDate">
-              <i data-lucide="calendar" style="width:14px;height:14px"></i>
-              <span id="currentDate"></span>
-            </button>
-            <button class="btn btn-primary btn-sm" id="downloadReport">
-              <i data-lucide="download" style="width:14px;height:14px"></i>
-              Download Report
-            </button>
+          <div class="page-header-actions">
+            <div class="period-selector" id="periodSelector">
+              <button class="period-btn active" data-period="week">This Week</button>
+              <button class="period-btn" data-period="month">This Month</button>
+              <button class="period-btn" data-period="semester">Semester</button>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <!-- ===== STAT CARDS ROW ===== -->
-        <div class="stats-row anim-up d1" id="statsRow"></div>
+        <!-- Stat Cards -->
+        <section class="stat-cards-row" id="statCardsRow">
+          <!-- Rendered by JS -->
+        </section>
 
-        <!-- ===== MAIN GRID ===== -->
-        <div class="grid-dashboard">
+        <!-- Main Grid -->
+        <div class="student-grid">
 
-          <!-- LEFT COL -->
-          <div class="col-span-8 flex flex-col gap-6">
+          <!-- LEFT COLUMN -->
+          <div class="student-grid__left">
 
-            <!-- Attendance Chart -->
-            <section class="chart-card anim-up d2">
-              <div class="chart-card-header">
-                <h3 class="section-title">Attendance Trend</h3>
-                <div class="chart-range-group">
-                  <button class="chart-range-btn active" data-range="week">Week</button>
-                  <button class="chart-range-btn" data-range="month">Month</button>
-                  <button class="chart-range-btn" data-range="semester">Semester</button>
+            <!-- Attendance Trend Chart -->
+            <section class="card" id="trendCard">
+              <div class="card__header">
+                <div class="card__header-left">
+                  <div class="card__icon card__icon--accent"><i data-lucide="trending-up"></i></div>
+                  <div>
+                    <h3 class="card__title">Attendance Trend</h3>
+                    <p class="card__subtitle">Your attendance pattern over time</p>
+                  </div>
                 </div>
               </div>
-              <div class="chart-container" id="attendanceChartContainer">
-                <div id="attendanceChart" style="height: 100%; width: 100%;"></div>
+              <div class="card__body">
+                <div class="chart-container" id="trendChart"></div>
               </div>
             </section>
 
-            <!-- Subject Breakdown -->
-            <section class="anim-up d3">
-              <div class="flex-between mb-16">
-                <h3 class="section-title">Subject Attendance</h3>
-                <a href="attendance.html" class="btn btn-ghost btn-sm">View All</a>
+            <!-- Subject-wise Attendance -->
+            <section class="card" id="subjectsCard">
+              <div class="card__header">
+                <div class="card__header-left">
+                  <div class="card__icon card__icon--info"><i data-lucide="book-open"></i></div>
+                  <div>
+                    <h3 class="card__title">Subject-wise Attendance</h3>
+                    <p class="card__subtitle">Track each course individually</p>
+                  </div>
+                </div>
               </div>
-              <div class="subject-grid" id="subjectCards">
-                <div class="loading-shimmer" style="height:110px;border-radius:14px;"></div>
-                <div class="loading-shimmer" style="height:110px;border-radius:14px;"></div>
-                <div class="loading-shimmer" style="height:110px;border-radius:14px;"></div>
+              <div class="card__body">
+                <div class="subject-grid" id="subjectGrid">
+                  <!-- Rendered by JS -->
+                </div>
               </div>
             </section>
 
-            <!-- Recent Grades -->
-            <section class="glass-card anim-up d4">
-              <div class="flex-between mb-16">
-                <h3 class="section-title">Recent Grades</h3>
-                <a href="grades.html" class="btn btn-ghost btn-sm">View All</a>
+            <!-- Today's Hourly Log -->
+            <section class="card" id="hourlyLogCard">
+              <div class="card__header">
+                <div class="card__header-left">
+                  <div class="card__icon card__icon--warning"><i data-lucide="clock"></i></div>
+                  <div>
+                    <h3 class="card__title">Today's Hourly Log</h3>
+                    <p class="card__subtitle">Your attendance status for each session</p>
+                  </div>
+                </div>
               </div>
-              <div class="table-container">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Subject</th>
-                      <th>Assessment</th>
-                      <th>Score</th>
-                      <th>Grade</th>
-                    </tr>
-                  </thead>
-                  <tbody id="recentGradesTable">
-                    <tr><td colspan="4"><div class="loading-shimmer" style="height:40px;border-radius:8px;margin:8px 0;"></div></td></tr>
-                    <tr><td colspan="4"><div class="loading-shimmer" style="height:40px;border-radius:8px;margin:8px 0;"></div></td></tr>
-                  </tbody>
-                </table>
+              <div class="card__body">
+                <div class="hourly-log" id="hourlyLog">
+                  <!-- Rendered by JS -->
+                </div>
               </div>
             </section>
+
           </div>
 
-          <!-- RIGHT COL -->
-          <div class="col-span-4 flex flex-col gap-6">
+          <!-- RIGHT COLUMN / SIDEBAR WIDGETS -->
+          <div class="student-grid__right">
 
             <!-- Today's Schedule -->
-            <section class="glass-card anim-right d2">
-              <div class="flex-between mb-16">
-                <h3 class="section-title">Today's Schedule</h3>
-                <span class="badge badge-accent">
-                  <i data-lucide="radio" style="width:10px;height:10px"></i> Live
-                </span>
+            <section class="card" id="scheduleCard">
+              <div class="card__header">
+                <div class="card__header-left">
+                  <div class="card__icon card__icon--success"><i data-lucide="calendar"></i></div>
+                  <div>
+                    <h3 class="card__title">Today's Schedule</h3>
+                    <p class="card__subtitle" id="scheduleDate">Loading…</p>
+                  </div>
+                </div>
               </div>
-              <div class="schedule-timeline" id="todaySchedule">
-                <div class="loading-shimmer" style="height:60px;border-radius:8px;margin-bottom:12px;"></div>
-                <div class="loading-shimmer" style="height:60px;border-radius:8px;"></div>
+              <div class="card__body">
+                <div class="schedule-timeline" id="scheduleTimeline">
+                  <!-- Rendered by JS -->
+                </div>
               </div>
-              <a href="timetable.html" class="btn btn-ghost btn-sm" style="width:100%; margin-top:16px;">
-                View Full Timetable
-              </a>
             </section>
 
             <!-- Quick Links -->
-            <section class="glass-card anim-right d3">
-              <h3 class="section-title mb-16">Quick Actions</h3>
-              <div class="quick-links">
-                <a href="attendance.html" class="quick-link-item">
-                  <div class="quick-link-icon ql-attendance"><i data-lucide="calendar-check"></i></div>
-                  <span>Attendance</span>
-                </a>
-                <a href="grades.html" class="quick-link-item">
-                  <div class="quick-link-icon ql-grades"><i data-lucide="award"></i></div>
-                  <span>Grades</span>
-                </a>
-                <a href="courses.html" class="quick-link-item">
-                  <div class="quick-link-icon ql-courses"><i data-lucide="book-open"></i></div>
-                  <span>Courses</span>
-                </a>
-                <a href="timetable.html" class="quick-link-item">
-                  <div class="quick-link-icon ql-timetable"><i data-lucide="calendar"></i></div>
-                  <span>Timetable</span>
-                </a>
-                <a href="reports.html" class="quick-link-item">
-                  <div class="quick-link-icon ql-reports"><i data-lucide="file-text"></i></div>
-                  <span>Reports</span>
-                </a>
-                <a href="notifications.html" class="quick-link-item">
-                  <div class="quick-link-icon ql-notif"><i data-lucide="bell"></i></div>
-                  <span>Notices</span>
-                </a>
+            <section class="card" id="quickLinksCard">
+              <div class="card__header">
+                <div class="card__header-left">
+                  <div class="card__icon card__icon--accent"><i data-lucide="zap"></i></div>
+                  <div>
+                    <h3 class="card__title">Quick Actions</h3>
+                  </div>
+                </div>
+              </div>
+              <div class="card__body">
+                <div class="quick-links" id="quickLinks">
+                  <a href="#" class="quick-link-item" data-action="attendance">
+                    <span class="quick-link-icon ql-attendance"><i data-lucide="scan-line"></i></span>
+                    <span>My Attendance</span>
+                  </a>
+                  <a href="#" class="quick-link-item" data-action="grades">
+                    <span class="quick-link-icon ql-grades"><i data-lucide="award"></i></span>
+                    <span>Grades</span>
+                  </a>
+                  <a href="#" class="quick-link-item" data-action="courses">
+                    <span class="quick-link-icon ql-courses"><i data-lucide="book-open"></i></span>
+                    <span>Courses</span>
+                  </a>
+                  <a href="#" class="quick-link-item" data-action="timetable">
+                    <span class="quick-link-icon ql-timetable"><i data-lucide="table"></i></span>
+                    <span>Timetable</span>
+                  </a>
+                  <a href="#" class="quick-link-item" data-action="reports">
+                    <span class="quick-link-icon ql-reports"><i data-lucide="file-bar-chart"></i></span>
+                    <span>Reports</span>
+                  </a>
+                  <a href="#" class="quick-link-item" data-action="notifications">
+                    <span class="quick-link-icon ql-notif"><i data-lucide="bell-ring"></i></span>
+                    <span>Alerts</span>
+                  </a>
+                </div>
               </div>
             </section>
 
             <!-- Announcements -->
-            <section class="glass-card anim-right d4">
-              <div class="flex-between mb-16">
-                <h3 class="section-title">Announcements</h3>
-                <span class="badge badge-info" id="announceBadge">New</span>
+            <section class="card" id="announcementsCard">
+              <div class="card__header">
+                <div class="card__header-left">
+                  <div class="card__icon card__icon--danger"><i data-lucide="megaphone"></i></div>
+                  <div>
+                    <h3 class="card__title">Announcements</h3>
+                    <p class="card__subtitle">Stay updated</p>
+                  </div>
+                </div>
               </div>
-              <div id="announcementList" class="announcement-feed">
-                <div class="loading-shimmer" style="height:120px;border-radius:14px;margin-bottom:12px;"></div>
-                <div class="loading-shimmer" style="height:120px;border-radius:14px;"></div>
+              <div class="card__body">
+                <div class="announcement-feed" id="announcementFeed">
+                  <!-- Rendered by JS -->
+                </div>
               </div>
             </section>
+
+            <!-- Teachers on Leave -->
+            <section class="card" id="teachersLeaveCard">
+              <div class="card__header">
+                <div class="card__header-left">
+                  <div class="card__icon card__icon--warning"><i data-lucide="user-x"></i></div>
+                  <div>
+                    <h3 class="card__title">Faculty on Leave</h3>
+                    <p class="card__subtitle">Today</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card__body">
+                <div class="teachers-leave-list" id="teachersLeaveList">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+            </section>
+
           </div>
         </div>
+
       </main>
     </div>
-
-    <!-- Mobile Bottom Nav -->
-    <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
-      <a href="student.html" class="mobile-nav-item active"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
-      <a href="attendance.html" class="mobile-nav-item"><i data-lucide="calendar-check"></i><span>Attendance</span></a>
-      <a href="timetable.html" class="mobile-nav-item"><i data-lucide="clock"></i><span>Schedule</span></a>
-      <a href="courses.html" class="mobile-nav-item"><i data-lucide="book-open"></i><span>Courses</span></a>
-      <a href="grades.html" class="mobile-nav-item"><i data-lucide="award"></i><span>Grades</span></a>
-    </nav>
   </div>
 
-  <div class="toast-container" id="toastContainer"></div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="../services/firebase-config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-  <script src="../services/api.js"></script>
+  <!-- Data & Scripts -->
   <script src="../js/mockData.js"></script>
-  <script src="../services/dataService.js"></script>
-  <script src="../js/core.js"></script>
-    <script src="../js/dashboards/student.js"></script>
-  <script src="../js/auth.js"></script>
+  <script src="../js/student.js"></script>
 </body>
-
 </html>

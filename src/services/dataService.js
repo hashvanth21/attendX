@@ -114,11 +114,12 @@ const DataService = (function () {
       return {
         source: 'api',
         adminUsers: users.map(u => ({
+          uid: u.uid || u.id || '',
           name: u.display_name || u.email?.split('@')[0] || 'User',
           email: u.email || '',
           role: (u.role || 'student').charAt(0).toUpperCase() + (u.role || 'student').slice(1),
-          department: 'General',
-          status: 'active',
+          department: u.department || 'General',
+          status: u.status || 'active',
           color: _getStringColor(u.email || u.uid || 'fallback')
         })),
         adminCourses: MOCK_DATA.adminCourses, // Until courses API is built
@@ -182,9 +183,9 @@ const DataService = (function () {
    */
   function clearCache(key) {
     if (key) {
-      delete _cache[key];
+      cache.delete(key);
     } else {
-      Object.keys(_cache).forEach(k => delete _cache[k]);
+      cache.clear();
     }
   }
 

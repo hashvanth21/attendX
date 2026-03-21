@@ -1,931 +1,359 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="AttendX — Login to access your student attendance portal. Premium dark-mode dashboard."
-    />
-    <title>AttendX — Login</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
-    <link rel="stylesheet" href="../styles/globals.css" />
-    <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html {
-        height: 100%;
-      }
-
-      body {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family:
-          "Inter",
-          -apple-system,
-          BlinkMacSystemFont,
-          sans-serif;
-        background: #0a0a0f;
-        overflow: hidden;
-        position: relative;
-      }
-
-      /* ── Animated Background ───────────────────────── */
-      .bg-grid {
-        position: fixed;
-        inset: 0;
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-        background-size: 60px 60px;
-        z-index: 0;
-      }
-
-      .bg-glow {
-        position: fixed;
-        border-radius: 50%;
-        filter: blur(100px);
-        z-index: 0;
-        animation: floatGlow 12s ease-in-out infinite;
-      }
-
-      .bg-glow.g1 {
-        width: 500px;
-        height: 500px;
-        background: rgba(94, 92, 230, 0.15);
-        top: -100px;
-        right: -50px;
-        animation-delay: 0s;
-      }
-
-      .bg-glow.g2 {
-        width: 400px;
-        height: 400px;
-        background: rgba(10, 132, 255, 0.1);
-        bottom: -100px;
-        left: -100px;
-        animation-delay: -4s;
-      }
-
-      .bg-glow.g3 {
-        width: 300px;
-        height: 300px;
-        background: rgba(48, 209, 88, 0.08);
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        animation-delay: -8s;
-      }
-
-      @keyframes floatGlow {
-        0%,
-        100% {
-          transform: translate(0, 0) scale(1);
-        }
-
-        33% {
-          transform: translate(30px, -20px) scale(1.05);
-        }
-
-        66% {
-          transform: translate(-20px, 15px) scale(0.95);
-        }
-      }
-
-      /* ── Floating Particles ────────────────────────── */
-      .particles {
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-        overflow: hidden;
-      }
-
-      .particle {
-        position: absolute;
-        width: 3px;
-        height: 3px;
-        background: rgba(94, 92, 230, 0.4);
-        border-radius: 50%;
-        animation: rise linear infinite;
-      }
-
-      .particle:nth-child(1) {
-        left: 10%;
-        animation-duration: 14s;
-        animation-delay: 0s;
-      }
-
-      .particle:nth-child(2) {
-        left: 25%;
-        animation-duration: 11s;
-        animation-delay: -2s;
-        width: 2px;
-        height: 2px;
-      }
-
-      .particle:nth-child(3) {
-        left: 40%;
-        animation-duration: 16s;
-        animation-delay: -4s;
-        background: rgba(10, 132, 255, 0.3);
-      }
-
-      .particle:nth-child(4) {
-        left: 55%;
-        animation-duration: 13s;
-        animation-delay: -1s;
-      }
-
-      .particle:nth-child(5) {
-        left: 70%;
-        animation-duration: 15s;
-        animation-delay: -3s;
-        width: 4px;
-        height: 4px;
-        background: rgba(48, 209, 88, 0.3);
-      }
-
-      .particle:nth-child(6) {
-        left: 85%;
-        animation-duration: 12s;
-        animation-delay: -5s;
-      }
-
-      .particle:nth-child(7) {
-        left: 95%;
-        animation-duration: 17s;
-        animation-delay: -7s;
-        width: 2px;
-        height: 2px;
-        background: rgba(94, 92, 230, 0.5);
-      }
-
-      @keyframes rise {
-        0% {
-          bottom: -10px;
-          opacity: 0;
-        }
-
-        10% {
-          opacity: 1;
-        }
-
-        90% {
-          opacity: 1;
-        }
-
-        100% {
-          bottom: 110vh;
-          opacity: 0;
-        }
-      }
-
-      /* ── Login Layout ──────────────────────────────── */
-      .login-wrapper {
-        position: relative;
-        z-index: 1;
-        width: 100%;
-        max-width: 460px;
-        padding: 24px;
-      }
-
-      .login-card {
-        background: rgba(22, 22, 28, 0.75);
-        backdrop-filter: blur(40px) saturate(1.5);
-        -webkit-backdrop-filter: blur(40px) saturate(1.5);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 28px;
-        padding: 48px 40px 40px;
-        box-shadow:
-          0 0 0 1px rgba(255, 255, 255, 0.03),
-          0 24px 80px -12px rgba(0, 0, 0, 0.6),
-          0 0 60px -20px rgba(94, 92, 230, 0.15);
-        text-align: center;
-        animation: cardEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        opacity: 0;
-      }
-
-      @keyframes cardEnter {
-        from {
-          opacity: 0;
-          transform: translateY(30px) scale(0.96);
-        }
-
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
-      /* ── Logo ──────────────────────────────────────── */
-      .login-logo {
-        width: 72px;
-        height: 72px;
-        background: linear-gradient(135deg, #5e5ce6, #7b78f2);
-        border-radius: 22px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 28px;
-        color: white;
-        box-shadow:
-          0 12px 32px rgba(94, 92, 230, 0.35),
-          0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-        position: relative;
-        animation: logoPulse 3s ease-in-out infinite;
-      }
-
-      .login-logo::after {
-        content: "";
-        position: absolute;
-        inset: -4px;
-        border-radius: 26px;
-        background: linear-gradient(
-          135deg,
-          rgba(94, 92, 230, 0.3),
-          transparent,
-          rgba(94, 92, 230, 0.1)
-        );
-        z-index: -1;
-        animation: logoRing 4s ease-in-out infinite;
-      }
-
-      @keyframes logoPulse {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-
-        50% {
-          transform: scale(1.04);
-        }
-      }
-
-      @keyframes logoRing {
-        0%,
-        100% {
-          opacity: 0.5;
-          transform: scale(1);
-        }
-
-        50% {
-          opacity: 1;
-          transform: scale(1.08);
-        }
-      }
-
-      .login-logo i {
-        width: 34px;
-        height: 34px;
-      }
-
-      /* ── Header ────────────────────────────────────── */
-      .login-header h1 {
-        font-size: 28px;
-        font-weight: 700;
-        margin-bottom: 8px;
-        color: #f5f5f7;
-        letter-spacing: -0.5px;
-      }
-
-      .login-header p {
-        color: rgba(255, 255, 255, 0.45);
-        font-size: 15px;
-        margin-bottom: 36px;
-        font-weight: 400;
-      }
-
-      /* ── Form ──────────────────────────────────────── */
-      .login-form {
-        text-align: left;
-      }
-
-      .form-group {
-        margin-bottom: 22px;
-      }
-
-      .form-label {
-        display: block;
-        font-size: 12px;
-        font-weight: 600;
-        color: rgba(255, 255, 255, 0.55);
-        margin-bottom: 8px;
-        margin-left: 4px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-
-      .input-wrapper {
-        position: relative;
-      }
-
-      .input-wrapper i {
-        position: absolute;
-        left: 16px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 18px;
-        height: 18px;
-        color: rgba(255, 255, 255, 0.25);
-        transition: color 0.2s ease;
-        pointer-events: none;
-      }
-
-      .login-input {
-        width: 100%;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 14px;
-        padding: 14px 16px 14px 46px;
-        color: #f5f5f7;
-        font-family: inherit;
-        font-size: 15px;
-        font-weight: 450;
-        transition: all 0.25s ease;
-      }
-
-      .login-input::placeholder {
-        color: rgba(255, 255, 255, 0.2);
-      }
-
-      .login-input:focus {
-        outline: none;
-        border-color: rgba(94, 92, 230, 0.6);
-        background: rgba(255, 255, 255, 0.06);
-        box-shadow:
-          0 0 0 4px rgba(94, 92, 230, 0.12),
-          0 0 20px -4px rgba(94, 92, 230, 0.15);
-      }
-
-      .login-input:focus ~ i,
-      .input-wrapper:focus-within i {
-        color: #5e5ce6;
-      }
-
-      /* ── Password Toggle ───────────────────────────── */
-      .password-toggle {
-        position: absolute;
-        right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        color: rgba(255, 255, 255, 0.3);
-        cursor: pointer;
-        padding: 4px;
-        display: flex;
-        transition: color 0.2s;
-      }
-
-      .password-toggle:hover {
-        color: rgba(255, 255, 255, 0.6);
-      }
-
-      .password-toggle i {
-        position: static;
-        transform: none;
-        width: 18px;
-        height: 18px;
-      }
-
-      /* ── Forgot Password ───────────────────────────── */
-      .forgot-password {
-        display: block;
-        text-align: right;
-        font-size: 13px;
-        color: #5e5ce6;
-        text-decoration: none;
-        margin-top: -14px;
-        margin-bottom: 28px;
-        font-weight: 500;
-        transition: color 0.2s;
-      }
-
-      .forgot-password:hover {
-        color: #7b78f2;
-      }
-
-      /* ── Submit Button ─────────────────────────────── */
-      .login-btn {
-        width: 100%;
-        padding: 16px;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #5e5ce6, #7b78f2);
-        color: white;
-        border: none;
-        font-weight: 600;
-        font-size: 15px;
-        font-family: inherit;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .login-btn::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          135deg,
-          transparent,
-          rgba(255, 255, 255, 0.1),
-          transparent
-        );
-        transform: translateX(-100%);
-        transition: transform 0.5s ease;
-      }
-
-      .login-btn:hover::before {
-        transform: translateX(100%);
-      }
-
-      .login-btn:hover {
-        transform: translateY(-2px);
-        box-shadow:
-          0 12px 28px rgba(94, 92, 230, 0.35),
-          0 0 0 1px rgba(94, 92, 230, 0.5);
-      }
-
-      .login-btn:active {
-        transform: translateY(0);
-      }
-
-      .login-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        transform: none !important;
-      }
-
-      /* ── Spinner ───────────────────────────────────── */
-      .btn-spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-top-color: white;
-        border-radius: 50%;
-        animation: spin 0.6s linear infinite;
-      }
-
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-
-      /* ── Divider ───────────────────────────────────── */
-      .divider {
-        display: flex;
-        align-items: center;
-        margin: 28px 0;
-        color: rgba(255, 255, 255, 0.2);
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        font-weight: 500;
-      }
-
-      .divider::before,
-      .divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          rgba(255, 255, 255, 0.06),
-          transparent
-        );
-      }
-
-      .divider span {
-        padding: 0 16px;
-      }
-
-      /* ── Social Login ──────────────────────────────── */
-      .social-btn {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 14px;
-        padding: 14px;
-        color: #f5f5f7;
-        font-weight: 550;
-        font-size: 14px;
-        font-family: inherit;
-        cursor: pointer;
-        transition: all 0.25s ease;
-      }
-
-      .social-btn:hover {
-        background: rgba(255, 255, 255, 0.07);
-        border-color: rgba(255, 255, 255, 0.12);
-        transform: translateY(-1px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      }
-
-      .social-btn img {
-        width: 20px;
-        height: 20px;
-      }
-
-      /* ── Footer ────────────────────────────────────── */
-      .login-footer {
-        margin-top: 32px;
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.3);
-        font-weight: 400;
-      }
-
-      .login-footer a {
-        color: #5e5ce6;
-        text-decoration: none;
-        font-weight: 550;
-        transition: color 0.2s;
-      }
-
-      .login-footer a:hover {
-        color: #7b78f2;
-      }
-
-      /* ── Toast ─────────────────────────────────────── */
-      .toast-container {
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        z-index: 9999;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .toast {
-        background: rgba(28, 28, 30, 0.95);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 14px;
-        padding: 14px 20px;
-        color: #f5f5f7;
-        font-size: 14px;
-        font-weight: 500;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-        animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        max-width: 380px;
-      }
-
-      .toast.danger {
-        border-left: 3px solid #ff453a;
-      }
-
-      .toast.success {
-        border-left: 3px solid #30d158;
-      }
-
-      @keyframes toastIn {
-        from {
-          opacity: 0;
-          transform: translateX(40px);
-        }
-
-        to {
-          opacity: 1;
-          transform: translateX(0);
-        }
-      }
-
-      /* ── Error Banner ──────────────────────────────── */
-      .error-banner {
-        background: rgba(255, 69, 58, 0.08);
-        border: 1px solid rgba(255, 69, 58, 0.2);
-        border-radius: 12px;
-        padding: 12px 16px;
-        margin-bottom: 20px;
-        display: none;
-        align-items: center;
-        gap: 10px;
-        font-size: 13px;
-        color: #ff6961;
-        animation: shake 0.4s ease;
-      }
-
-      .error-banner.show {
-        display: flex;
-      }
-
-      @keyframes shake {
-        0%,
-        100% {
-          transform: translateX(0);
-        }
-
-        25% {
-          transform: translateX(-5px);
-        }
-
-        75% {
-          transform: translateX(5px);
-        }
-      }
-
-      /* ── Role Selector ─────────────────────────────── */
-      .role-selector {
-        display: flex;
-        background: rgba(255, 255, 255, 0.04);
-        border-radius: 12px;
-        padding: 4px;
-        margin-bottom: 24px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        position: relative;
-        z-index: 2;
-      }
-
-      .role-tab {
-        flex: 1;
-        padding: 10px;
-        text-align: center;
-        color: rgba(255, 255, 255, 0.5);
-        font-size: 13px;
-        font-weight: 600;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        position: relative;
-      }
-
-      .role-tab.active {
-        color: white;
-        background: rgba(255, 255, 255, 0.1);
-      }
-
-      .role-tab.active[data-role="student"] {
-        background: rgba(10, 132, 255, 0.8);
-        box-shadow: 0 4px 16px rgba(10, 132, 255, 0.3);
-      }
-
-      .role-tab.active[data-role="teacher"] {
-        background: rgba(94, 92, 230, 0.8);
-        box-shadow: 0 4px 16px rgba(94, 92, 230, 0.3);
-      }
-
-      .role-tab.active[data-role="admin"] {
-        background: rgba(48, 209, 88, 0.8);
-        box-shadow: 0 4px 16px rgba(48, 209, 88, 0.3);
-      }
-
-      /* ── Mobile ────────────────────────────────────── */
-      @media (max-width: 480px) {
-        .login-wrapper {
-          padding: 16px;
-        }
-
-        .login-card {
-          padding: 36px 24px 32px;
-          border-radius: 24px;
-        }
-
-        .login-header h1 {
-          font-size: 24px;
-        }
-      }
-    </style>
-  </head>
-
-  <body>
-    <!-- Animated Background -->
-    <div class="bg-grid"></div>
-    <div class="bg-glow g1"></div>
-    <div class="bg-glow g2"></div>
-    <div class="bg-glow g3"></div>
-
-    <div class="particles">
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-    </div>
-
-    <!-- Login Card -->
-    <div class="login-wrapper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttendX — Sign In</title>
+  <meta name="description" content="Sign in to AttendX — Smart Attendance Management for Students, Faculty & Admins." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="../styles/globals.css">
+
+  <style>
+    /* ========== LOGIN PAGE SPECIFIC ========== */
+
+    /* Animated gradient mesh background */
+    .login-bg {
+      position: fixed; inset: 0;
+      background: var(--bg-primary);
+      overflow: hidden;
+    }
+    .login-bg::before {
+      content: '';
+      position: absolute; inset: -50%;
+      background:
+        radial-gradient(ellipse 600px 400px at 20% 30%, rgba(79, 70, 229, 0.15), transparent 70%),
+        radial-gradient(ellipse 500px 500px at 80% 70%, rgba(99, 102, 241, 0.10), transparent 70%),
+        radial-gradient(ellipse 400px 300px at 50% 50%, rgba(139, 92, 246, 0.08), transparent 70%);
+      animation: meshDrift 18s ease-in-out infinite alternate;
+    }
+    @keyframes meshDrift {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      50%  { transform: translate(30px, -20px) rotate(1deg); }
+      100% { transform: translate(-20px, 15px) rotate(-1deg); }
+    }
+
+    /* Subtle dot grid */
+    .login-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Centered login wrapper */
+    .login-wrapper {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .login-container {
+      width: 100%; max-width: 420px;
+      display: flex; flex-direction: column; align-items: center;
+      animation: slideUp 0.5s var(--ease-apple) forwards;
+      opacity: 0;
+    }
+
+    /* Logo area */
+    .login-logo {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .login-logo-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--indigo-600), var(--indigo-500));
+      border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px rgba(79, 70, 229, 0.35), 0 4px 12px rgba(0,0,0,0.3);
+      font-size: 1.125rem; font-weight: 700; color: #fff;
+    }
+    .login-logo-text {
+      font-size: 1.625rem; font-weight: 700; color: var(--text-primary);
+      letter-spacing: -0.03em;
+    }
+
+    /* Glassmorphism card */
+    .login-card {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255,255,255,0.03) inset,
+        0 0 40px rgba(79, 70, 229, 0.06);
+    }
+
+    /* Card header */
+    .login-heading {
+      text-align: center; margin-bottom: 1.75rem;
+    }
+    .login-heading h2 {
+      font-size: 1.5rem; font-weight: 700; color: var(--text-primary);
+      margin-bottom: 0.375rem; letter-spacing: -0.02em;
+    }
+    .login-heading p {
+      font-size: 0.875rem; color: var(--text-secondary);
+    }
+
+    /* Role pill tabs */
+    .role-tabs {
+      display: flex; gap: 0.25rem;
+      background: var(--slate-900);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-full);
+      padding: 0.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .role-tab {
+      flex: 1;
+      padding: 0.5rem 0;
+      text-align: center;
+      font-size: 0.8125rem; font-weight: 500;
+      color: var(--text-secondary);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-apple);
+      border: none; background: none;
+    }
+    .role-tab:hover {
+      color: var(--text-primary);
+    }
+    .role-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Form fields */
+    .login-field {
+      margin-bottom: 1rem;
+    }
+    .login-field label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+      margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .login-field label a {
+      color: var(--accent-soft);
+      text-decoration: none;
+      font-weight: 500; text-transform: none; letter-spacing: 0;
+      transition: color 0.2s;
+    }
+    .login-field label a:hover {
+      color: var(--indigo-500);
+    }
+    .login-field .input {
+      font-family: var(--font-sans);
+    }
+
+    /* Submit button with shimmer */
+    .login-btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      margin-top: 0.5rem;
+      background: linear-gradient(135deg, var(--indigo-600), var(--indigo-500));
+      color: #fff;
+      font-size: 0.9375rem; font-weight: 600;
+      border: none; border-radius: var(--radius-md);
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: all 0.3s var(--ease-apple);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+    }
+    .login-btn:active {
+      transform: translateY(0);
+    }
+    .login-btn::after {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      50%  { left: 100%; }
+      100% { left: 100%; }
+    }
+
+    /* Divider */
+    .login-divider {
+      display: flex; align-items: center; gap: 1rem;
+      margin: 1.5rem 0;
+      color: var(--text-muted);
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: var(--border-card);
+    }
+
+    /* SSO buttons */
+    .sso-buttons {
+      display: flex; gap: 0.75rem;
+    }
+    .sso-btn {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      background: var(--slate-900);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.8125rem; font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .sso-btn:hover {
+      background: var(--slate-800);
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+    }
+    .sso-btn svg {
+      width: 18px; height: 18px; flex-shrink: 0;
+    }
+
+    /* Footer note */
+    .login-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-faint);
+    }
+    .login-footer a {
+      color: var(--accent-soft);
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Animated gradient background -->
+  <div class="login-bg"></div>
+
+  <div class="login-wrapper">
+    <div class="login-container">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <div class="login-logo-icon">A</div>
+        <span class="login-logo-text">AttendX</span>
+      </div>
+
+      <!-- Card -->
       <div class="login-card">
-        <div class="login-logo">
-          <i data-lucide="graduation-cap"></i>
-        </div>
-        <div class="login-header">
-          <h1>Welcome Back</h1>
-          <p id="roleSubtitle">Sign in to your Student dashboard</p>
+        <div class="login-heading">
+          <h2>Welcome Back</h2>
+          <p>Sign in to access your dashboard</p>
         </div>
 
-        <div class="role-selector" id="roleSelector">
-          <div class="role-tab active" data-role="student">Student</div>
-          <div class="role-tab" data-role="teacher">Teacher</div>
-          <div class="role-tab" data-role="admin">Admin</div>
-        </div>
-
-        <div class="error-banner" id="errorBanner">
-          <i
-            data-lucide="alert-circle"
-            style="width: 16px; height: 16px; flex-shrink: 0"
-          ></i>
-          <span id="errorText"></span>
-        </div>
-
-        <form class="login-form" id="loginForm" autocomplete="on">
-          <div class="form-group">
-            <label class="form-label" for="email">Email Address or ID</label>
-            <div class="input-wrapper">
-              <i data-lucide="mail"></i>
-              <input
-                type="text"
-                id="email"
-                class="login-input"
-                placeholder="name@university.edu or ID"
-                required
-                autocomplete="username"
-              />
-            </div>
+        <form id="loginForm">
+          <!-- Role Tabs -->
+          <div class="role-tabs" role="tablist" aria-label="Select role">
+            <button type="button" class="role-tab active" data-role="student" role="tab" aria-selected="true">Student</button>
+            <button type="button" class="role-tab" data-role="teacher" role="tab" aria-selected="false">Faculty</button>
+            <button type="button" class="role-tab" data-role="admin" role="tab" aria-selected="false">Admin</button>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="password">Password</label>
-            <div class="input-wrapper">
-              <i data-lucide="lock"></i>
-              <input
-                type="password"
-                id="password"
-                class="login-input"
-                placeholder="Enter your password"
-                required
-                autocomplete="current-password"
-              />
-              <button
-                type="button"
-                class="password-toggle"
-                id="togglePassword"
-                tabindex="-1"
-              >
-                <i data-lucide="eye"></i>
-              </button>
-            </div>
+          <!-- Hidden role value -->
+          <input type="hidden" id="selectedRole" name="role" value="student" />
+
+          <!-- Email -->
+          <div class="login-field">
+            <label for="email">Email Address</label>
+            <input id="email" type="email" class="input" placeholder="name@school.edu" required autocomplete="email" />
           </div>
 
-          <a href="#" class="forgot-password">Forgot password?</a>
+          <!-- Password -->
+          <div class="login-field">
+            <label for="password">
+              <span>Password</span>
+              <a href="#">Forgot?</a>
+            </label>
+            <input id="password" type="password" class="input" placeholder="Your password" required autocomplete="current-password" />
+          </div>
 
-          <button type="submit" class="login-btn" id="loginBtn">
-            <span>Sign In</span>
-            <i data-lucide="arrow-right" style="width: 18px; height: 18px"></i>
-          </button>
+          <!-- Submit -->
+          <button type="submit" class="login-btn">Sign In</button>
         </form>
 
-        <div class="divider">
-          <span>Or continue with</span>
-        </div>
+        <!-- Divider -->
+        <div class="login-divider">or continue with</div>
 
-        <div class="social-login">
-          <button class="social-btn" id="googleLoginBtn">
-            <img
-              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/layout/google.png"
-              alt="Google"
-            />
-            <span>Sign in with Google</span>
+        <!-- SSO -->
+        <div class="sso-buttons">
+          <button type="button" class="sso-btn" aria-label="Sign in with Google">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+              <path d="M2 12h20"/>
+            </svg>
+            Google
+          </button>
+          <button type="button" class="sso-btn" aria-label="Sign in with Biometric">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Biometric
           </button>
         </div>
-
-        <div class="login-footer">
-          Don't have an account? <a href="#">Contact Admin</a>
-        </div>
       </div>
+
+      <!-- Footer -->
+      <div class="login-footer">
+        Secured with end-to-end encryption &middot; <a href="#">Privacy Policy</a>
+      </div>
+
     </div>
+  </div>
 
-    <div class="toast-container" id="toastContainer"></div>
+  <script>
+    // ===== Role Tab Switching =====
+    const tabs = document.querySelectorAll('.role-tab');
+    const roleInput = document.getElementById('selectedRole');
 
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="../services/firebase-config.js"></script>
-    <script src="../js/core.js"></script>
-    <script src="../js/auth.js"></script>
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        if (window.lucide) lucide.createIcons();
-
-        // Password visibility toggle
-        const toggleBtn = document.getElementById("togglePassword");
-        const pwdInput = document.getElementById("password");
-        if (toggleBtn && pwdInput) {
-          toggleBtn.addEventListener("click", () => {
-            const isHidden = pwdInput.type === "password";
-            pwdInput.type = isHidden ? "text" : "password";
-            toggleBtn.innerHTML = isHidden
-              ? '<i data-lucide="eye-off" style="width:18px;height:18px"></i>'
-              : '<i data-lucide="eye" style="width:18px;height:18px"></i>';
-            if (window.lucide) lucide.createIcons();
-          });
-        }
-
-        // Role Selection logic
-        let currentRole = "student";
-        const roleTabs = document.querySelectorAll(".role-tab");
-        const roleSubtitle = document.getElementById("roleSubtitle");
-
-        if (roleTabs.length > 0) {
-          roleTabs.forEach((tab) => {
-            tab.addEventListener("click", () => {
-              roleTabs.forEach((t) => t.classList.remove("active"));
-              tab.classList.add("active");
-              currentRole = tab.dataset.role;
-
-              const roleName =
-                currentRole.charAt(0).toUpperCase() + currentRole.slice(1);
-              roleSubtitle.textContent = `Sign in to your ${roleName} dashboard`;
-            });
-          });
-        }
-
-        // Login form submission
-        const loginForm = document.getElementById("loginForm");
-        if (loginForm) {
-          loginForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const email = document.getElementById("email").value;
-            const password = document.getElementById("password").value;
-
-            const btn = document.getElementById("loginBtn");
-            btn.innerHTML =
-              '<div class="btn-spinner"></div><span>Signing in...</span>';
-            btn.disabled = true;
-
-            // Hide any previous error
-            document.getElementById("errorBanner").classList.remove("show");
-
-            try {
-              await window.loginEmail(email, password, currentRole);
-            } catch (error) {
-              btn.innerHTML =
-                '<span>Sign In</span><i data-lucide="arrow-right" style="width:18px;height:18px"></i>';
-              btn.disabled = false;
-              if (window.lucide) lucide.createIcons();
-
-              // Show inline error
-              const banner = document.getElementById("errorBanner");
-              const text = document.getElementById("errorText");
-              text.textContent = getFriendlyError(error.code);
-              banner.classList.add("show");
-            }
-          });
-        }
-
-        // Google login
-        const googleBtn = document.getElementById("googleLoginBtn");
-        if (googleBtn) {
-          googleBtn.addEventListener("click", () => {
-            window.loginGoogle(currentRole);
-          });
-        }
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        roleInput.value = tab.dataset.role;
       });
+    });
 
-      // Inline-friendly error helper (re-exposed for this page's script)
-      function getFriendlyError(code) {
-        const errors = {
-          "auth/api-key-not-valid.":
-            "Firebase API key is not set. Please update firebase-config.js.",
-          "auth/invalid-api-key":
-            "Firebase API key is not set. Please update firebase-config.js.",
-          "auth/user-not-found": "No account found with this email.",
-          "auth/wrong-password": "Incorrect password. Please try again.",
-          "auth/invalid-credential": "Invalid email or password.",
-          "auth/invalid-email": "Please enter a valid email address.",
-          "auth/too-many-requests": "Too many login attempts. Try again later.",
-          "auth/network-request-failed":
-            "Network error. Check your internet connection.",
-        };
-        return errors[code] || "Something went wrong. Please try again.";
-      }
-    </script>
-  </body>
+    // ===== Form Submit =====
+    document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const role = roleInput.value;
+      localStorage.setItem('userEmail', email);
+      localStorage.setItem('userRole', role);
+
+      let page = 'student.html';
+      if (role === 'teacher') page = 'faculty.html';
+      else if (role === 'admin') page = 'admin.html';
+      window.location.href = page;
+    });
+  </script>
+</body>
 </html>

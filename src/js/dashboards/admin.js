@@ -97,8 +97,8 @@ function renderAdminUsersTable(users) {
               <td>${statusBadge(u.status || 'active')}</td>
               <td>
                 <div class="flex gap-4">
-                  <button class="btn-icon" aria-label="Edit" onclick="editUserRole('${u.uid || ''}')"><i data-lucide="edit-2" style="width:14px;height:14px"></i></button>
-                  <button class="btn-icon" aria-label="Delete"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+                  <button class="btn-icon" aria-label="Edit" onclick="editUserRole('${u.uid || u.email}')"><i data-lucide="edit-2" style="width:14px;height:14px"></i></button>
+                  <button class="btn-icon" aria-label="Delete" onclick="deleteUser('${u.uid || u.email}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
                 </div>
               </td>
             </tr>
@@ -119,13 +119,46 @@ window.editUserRole = async function(uid) {
     return;
   }
   try {
-    await window.adminApi.updateRole(uid, newRole.toLowerCase());
+    if (window.adminApi && typeof window.adminApi.updateRole === 'function') {
+      await window.adminApi.updateRole(uid, newRole.toLowerCase());
+    } else {
+      // Fallback: update mock data directly
+      const user = MOCK_DATA.adminUsers.find(u => u.uid === uid || u.email === uid);
+      if (user) user.role = newRole.charAt(0).toUpperCase() + newRole.slice(1).toLowerCase();
+    }
     showToast(`User role updated to ${newRole}`, 'success');
-    DataService.clearCache('adminUsers');
-    _adminData = await DataService.loadAdminDashboard();
-    renderAdminUsersTable(_adminData.adminUsers);
+    if (window.DataService) {
+      DataService.clearCache('adminUsers');
+      _adminData = await DataService.loadAdminDashboard();
+    } else {
+      _adminData = { adminUsers: MOCK_DATA.adminUsers, adminCourses: MOCK_DATA.adminCourses };
+    }
+    renderAdminUsersTable(_adminData.adminUsers || MOCK_DATA.adminUsers);
   } catch (err) {
     showToast('Failed to update role: ' + err.message, 'error');
+  }
+};
+
+window.deleteUser = async function(uid) {
+  if (!uid) return;
+  if (!confirm('Are you sure you want to delete this user?')) return;
+  try {
+    if (window.adminApi && typeof window.adminApi.deleteUser === 'function') {
+      await window.adminApi.deleteUser(uid);
+    } else {
+      // Fallback: remove from mock data
+      MOCK_DATA.adminUsers = MOCK_DATA.adminUsers.filter(u => u.uid !== uid && u.email !== uid);
+    }
+    showToast('User deleted', 'success');
+    if (window.DataService) {
+      DataService.clearCache('adminUsers');
+      _adminData = await DataService.loadAdminDashboard();
+    } else {
+      _adminData = { adminUsers: MOCK_DATA.adminUsers, adminCourses: MOCK_DATA.adminCourses };
+    }
+    renderAdminUsersTable(_adminData.adminUsers || MOCK_DATA.adminUsers);
+  } catch (err) {
+    showToast('Failed to delete user: ' + err.message, 'error');
   }
 };
 
